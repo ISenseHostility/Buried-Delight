@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:salmon",
+    {
+      "id": "farmersdelight:salmon_slice",
+      "required": false
+    },
+    {
+      "id": "#c:foods/raw_salmon",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_fishes/salmon",
+      "required": false
+    }
+  ]
+}

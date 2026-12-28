@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:porkchop",
+    {
+      "id": "#c:foods/raw_pork",
+      "required": false
+    },
+    {
+      "id": "#c:foods/raw_meats/raw_pork",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_pork",
+      "required": false
+    }
+  ]
+}

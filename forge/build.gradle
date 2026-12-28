@@ -1,0 +1,51 @@
+plugins {
+    id 'multiloader-loader'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+
+    runs {
+        client {
+            client()
+            gameDirectory = file('runs/client')
+        }
+        server {
+            server()
+            gameDirectory = file('runs/server')
+            programArgument('--nogui')
+        }
+        // Runs the game tests in common/src/gametest, then stops the server.
+        gameTestServer {
+            type = 'gameTestServer'
+            sourceSet = sourceSets.gametest
+            gameDirectory = file('runs/gametest')
+            systemProperty('forge.enabledGameTestNamespaces', mod_id)
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.gametest
+        }
+    }
+}
+
+// Forge 1.20.1 runs the game tests in the world from server.properties, a normal world by default, where they end up
+// underground. Start each run in a fresh flat world instead, like the vanilla game test server.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    def runDir = file('runs/gametest')
+    doFirst {
+        project.delete(new File(runDir, 'world'))
+        runDir.mkdirs()
+        new File(runDir, 'server.properties').text = 'level-type=minecraft\\:flat\n'
+    }
+}
+
+dependencies {
+    modRuntimeOnly "maven.modrinth:farmers-delight:${farmersdelight_forge_version}"
+    modRuntimeOnly "mezz.jei:jei-${minecraft_version}-forge:${jei_version}"
+    modRuntimeOnly "net.mezzdev.config:mezz_config-${minecraft_version}-forge:${mezz_config_version}"
+}

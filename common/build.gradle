@@ -1,0 +1,31 @@
+plugins {
+    id 'multiloader-common'
+    id 'net.neoforged.moddev.legacyforge'
+}
+
+// Vanilla-only (no loader) Minecraft with official Mojang mappings for the shared code
+legacyForge {
+    mcpVersion = minecraft_version
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+    }
+}
+
+configurations {
+    ['commonJava', 'commonResources', 'commonGametestJava', 'commonGametestResources'].each {
+        create(it) {
+            canBeResolved = false
+            canBeConsumed = true
+        }
+    }
+}
+
+artifacts {
+    commonJava sourceSets.main.java.sourceDirectories.singleFile
+    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+    commonGametestJava sourceSets.gametest.java.sourceDirectories.singleFile
+    commonGametestResources sourceSets.gametest.resources.sourceDirectories.singleFile
+}

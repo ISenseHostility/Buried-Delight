@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:chicken",
+    {
+      "id": "#c:foods/raw_chicken",
+      "required": false
+    },
+    {
+      "id": "#c:foods/raw_meats/raw_chicken",
+      "required": false
+    },
+    {
+      "id": "#forge:raw_chicken",
+      "required": false
+    }
+  ]
+}

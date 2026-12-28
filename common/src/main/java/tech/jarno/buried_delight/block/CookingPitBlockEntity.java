@@ -1,0 +1,309 @@
+package tech.jarno.buried_delight.block;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import tech.jarno.buried_delight.BuriedDelight;
+import tech.jarno.buried_delight.ModContent;
+import tech.jarno.buried_delight.recipe.PitCookingRecipe;
+import tech.jarno.buried_delight.soil.Soil;
+
+public class CookingPitBlockEntity extends BlockEntity {
+    public static final int MAX_INGREDIENTS = 6;
+    /** How long a finished dish keeps before it burns: five minutes. */
+    public static final int BURN_DELAY = 6000;
+
+    private static final int WALL_CHECK_INTERVAL = 20;
+    private static final ResourceLocation STEAM = new ResourceLocation(BuriedDelight.FARMERS_DELIGHT, "steam");
+
+    private final List<ItemStack> ingredients = new ArrayList<>();
+    private ItemStack wrap = ItemStack.EMPTY;
+    private ItemStack dish = ItemStack.EMPTY;
+    private BlockState cover = Blocks.AIR.defaultBlockState();
+    /** Ticks spent in the current stage: cooking, or sitting ready. */
+    private int progress;
+    private int cookTime;
+    private float experience;
+    /** Whether the walls were intact at the last check. Not saved, both sides work it out for themselves. */
+    private boolean holdsHeat = true;
+
+    public CookingPitBlockEntity(BlockPos pos, BlockState state) {
+        super(ModContent.COOKING_PIT_ENTITY.get(), pos, state);
+    }
+
+    public List<ItemStack> ingredients() {
+        return Collections.unmodifiableList(this.ingredients);
+    }
+
+    public ItemStack dish() {
+        return this.dish;
+    }
+
+    public BlockState cover() {
+        return this.cover;
+    }
+
+    // --- Filling the pit ---
+
+    void addIngredient(ItemStack stack) {
+        this.ingredients.add(stack);
+        sync();
+    }
+
+    ItemStack takeLastIngredient() {
+        ItemStack taken = this.ingredients.isEmpty() ? ItemStack.EMPTY : this.ingredients.remove(this.ingredients.size() - 1);
+        sync();
+        return taken;
+    }
+
+    void setWrap(ItemStack stack) {
+        this.wrap = stack;
+        sync();
+    }
+
+    ItemStack takeWrap() {
+        ItemStack taken = this.wrap;
+        this.wrap = ItemStack.EMPTY;
+        sync();
+        return taken;
+    }
+
+    void startCooking(PitCookingRecipe recipe, Optional<ResourceKey<Soil>> soil, BlockState cover) {
+        this.dish = recipe.assemble(new PitCookingRecipe.Input(this.ingredients, soil), this.level.registryAccess());
+        soil.ifPresent(key -> Soil.get(this.level, key).ifPresent(found -> found.season(key, this.dish)));
+        this.cover = cover;
+        this.cookTime = recipe.cookTime();
+        this.experience = recipe.experience();
+        this.progress = 0;
+        this.holdsHeat = true;
+        sync();
+    }
+
+    // --- Cooking ---
+
+    static void serverTick(Level level, BlockPos pos, BlockState state, CookingPitBlockEntity pit) {
+        PitStage stage = state.getValue(CookingPitBlock.STAGE);
+        if (stage == PitStage.BURNT || !pit.checkHeat(level, pos)) {
+            return;
+        }
+        pit.progress++;
+        pit.setChanged();
+        if (stage == PitStage.COOKING && pit.progress >= pit.cookTime) {
+            // Buckets, bottles and the like stay behind and come out when the pit is dug up.
+            pit.ingredients.replaceAll(CookingPitBlockEntity::leftover);
+            pit.ingredients.removeIf(ItemStack::isEmpty);
+            pit.wrap = ItemStack.EMPTY;
+            pit.progress = 0;
+            pit.changeStage(PitStage.READY);
+            level.playSound(null, pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 0.8F);
+        } else if (stage == PitStage.READY && pit.progress >= BURN_DELAY) {
+            pit.dish = new ItemStack(ModContent.CHARRED_LEFTOVERS.get(), pit.dish.getCount());
+            pit.experience = 0;
+            pit.changeStage(PitStage.BURNT);
+            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 0.7F);
+        }
+    }
+
+    static void clientTick(Level level, BlockPos pos, BlockState state, CookingPitBlockEntity pit) {
+        if (!pit.checkHeat(level, pos)) {
+            return;
+        }
+        // The steam is the only progress bar: wisps while cooking, a column when ready, black once burnt.
+        long time = level.getGameTime() + pos.asLong();
+        switch (state.getValue(CookingPitBlock.STAGE)) {
+            case COOKING -> {
+                if (Math.floorMod(time, 12) == 0) {
+                    puff(level, pos, steam(), 0.01);
+                }
+            }
+            case READY -> {
+                if (Math.floorMod(time, 3) == 0) {
+                    puff(level, pos, steam(), 0.03);
+                }
+                if (Math.floorMod(time, 8) == 0) {
+                    puff(level, pos, ParticleTypes.CAMPFIRE_COSY_SMOKE, 0.05);
+                }
+            }
+            case BURNT -> {
+                if (Math.floorMod(time, 3) == 0) {
+                    puff(level, pos, ParticleTypes.LARGE_SMOKE, 0.02);
+                }
+            }
+            default -> {
+            }
+        }
+    }
+
+    /** Farmer's Delight's steam, or small clouds without that mod. */
+    private static SimpleParticleType steam() {
+        return BuiltInRegistries.PARTICLE_TYPE.get(STEAM) instanceof SimpleParticleType steam ? steam : ParticleTypes.CLOUD;
+    }
+
+    private static ItemStack leftover(ItemStack stack) {
+        Item leftover = stack.getItem().getCraftingRemainingItem();
+        return leftover == null ? ItemStack.EMPTY : new ItemStack(leftover);
+    }
+
+    private static void puff(Level level, BlockPos pos, SimpleParticleType particle, double rise) {
+        RandomSource random = level.random;
+        level.addAlwaysVisibleParticle(particle, true, pos.getX() + 0.2 + random.nextDouble() * 0.6, pos.getY() + 1.05,
+                pos.getZ() + 0.2 + random.nextDouble() * 0.6, 0.0, rise, 0.0);
+    }
+
+    private boolean checkHeat(Level level, BlockPos pos) {
+        if (Math.floorMod(level.getGameTime() + pos.asLong(), WALL_CHECK_INTERVAL) == 0) {
+            this.holdsHeat = CookingPitBlock.hasWalls(level, pos);
+        }
+        return this.holdsHeat;
+    }
+
+    // --- Digging up and serving ---
+
+    void digUp(Player player) {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        PitStage stage = getBlockState().getValue(CookingPitBlock.STAGE);
+        SoundType sound = this.cover.getSoundType();
+        this.level.playSound(null, this.worldPosition, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        if (player == null || !player.getAbilities().instabuild) {
+            popAbove(new ItemStack(this.cover.getBlock()));
+        }
+        this.cover = Blocks.AIR.defaultBlockState();
+
+        if (stage == PitStage.COOKING) {
+            // Dug up too soon: everything but the heat can be saved.
+            popAbove(takeWrap());
+            this.dish = ItemStack.EMPTY;
+            changeStage(PitStage.COLD);
+            if (player != null) {
+                CookingPitBlock.tell(player, Component.translatable("message.buried_delight.still_raw"));
+            }
+            return;
+        }
+        this.ingredients.forEach(this::popAbove);
+        this.ingredients.clear();
+        int points = Mth.floor(this.experience);
+        if (this.level.random.nextFloat() < Mth.frac(this.experience)) {
+            points++;
+        }
+        ExperienceOrb.award(serverLevel, Vec3.upFromBottomCenterOf(this.worldPosition, 1.0), points);
+        this.experience = 0;
+        changeStage(PitStage.SERVED);
+    }
+
+    ItemStack takeServing() {
+        ItemStack serving = this.dish.split(1);
+        if (this.dish.isEmpty()) {
+            changeStage(PitStage.COLD);
+        } else {
+            sync();
+        }
+        return serving;
+    }
+
+    void dropContents() {
+        PitStage stage = getBlockState().getValue(CookingPitBlock.STAGE);
+        this.ingredients.forEach(this::popAbove);
+        this.ingredients.clear();
+        popAbove(takeWrap());
+        if (stage.isBuried()) {
+            popAbove(new ItemStack(this.cover.getBlock()));
+        }
+        // While it cooks, the dish is only a promise: the ingredients above are what is really in there.
+        if (stage != PitStage.COOKING) {
+            popAbove(this.dish);
+        }
+        this.dish = ItemStack.EMPTY;
+    }
+
+    private void popAbove(ItemStack stack) {
+        if (!stack.isEmpty()) {
+            Block.popResource(this.level, this.worldPosition.above(), stack);
+        }
+    }
+
+    private void changeStage(PitStage stage) {
+        this.level.setBlockAndUpdate(this.worldPosition, getBlockState().setValue(CookingPitBlock.STAGE, stage));
+        sync();
+    }
+
+    // --- Saving and syncing ---
+
+    private void sync() {
+        setChanged();
+        if (this.level != null) {
+            this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        ListTag list = new ListTag();
+        this.ingredients.forEach(stack -> list.add(stack.save(new CompoundTag())));
+        tag.put("ingredients", list);
+        tag.put("wrap", this.wrap.save(new CompoundTag()));
+        tag.put("dish", this.dish.save(new CompoundTag()));
+        tag.put("cover", NbtUtils.writeBlockState(this.cover));
+        tag.putInt("progress", this.progress);
+        tag.putInt("cook_time", this.cookTime);
+        tag.putFloat("experience", this.experience);
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        this.ingredients.clear();
+        for (Tag entry : tag.getList("ingredients", Tag.TAG_COMPOUND)) {
+            this.ingredients.add(ItemStack.of((CompoundTag) entry));
+        }
+        this.wrap = ItemStack.of(tag.getCompound("wrap"));
+        this.dish = ItemStack.of(tag.getCompound("dish"));
+        this.cover = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag.getCompound("cover"));
+        this.progress = tag.getInt("progress");
+        this.cookTime = tag.getInt("cook_time");
+        this.experience = tag.getFloat("experience");
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "tech.jarno.buried_delight.fabric.mixin",
+  "compatibilityLevel": "JAVA_${java_version}",
+  "mixins": [
+    "ItemStackMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

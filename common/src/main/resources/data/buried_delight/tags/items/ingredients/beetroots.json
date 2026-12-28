@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:beetroot",
+    {
+      "id": "#c:crops/beetroot",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/beetroot",
+      "required": false
+    }
+  ]
+}

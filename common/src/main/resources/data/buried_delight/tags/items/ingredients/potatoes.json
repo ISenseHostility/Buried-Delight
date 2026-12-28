@@ -1,0 +1,13 @@
+{
+  "values": [
+    "minecraft:potato",
+    {
+      "id": "#c:crops/potato",
+      "required": false
+    },
+    {
+      "id": "#forge:crops/potato",
+      "required": false
+    }
+  ]
+}
