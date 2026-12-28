@@ -1,0 +1,83 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Buried Delight: section header</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 160px; }
+  .title { position: absolute; left: 200px; top: 26px; }
+  .wordmark { font-size: 100px; --o: 6px; }
+</style>
+</head>
+<body>
+<div id="art">
+  <div class="layer">
+    <div class="title wordmark">
+      <span class="back"></span>
+      <span class="front"><i class="cream"></i></span>
+    </div>
+  </div>
+</div>
+<script>
+  const { C, canvas, px, glow, dither, draw, compose, shade, soil, turf, S, frame, scaled, heights, ready, param } = PX;
+  const W = 200, H = 20, SCALE = 8;
+  const title = param('title', 'Section');
+  const iconName = param('icon', 'star');
+  document.querySelector('.back').textContent = title;
+  document.querySelector('.front i').textContent = title;
+
+  document.fonts.ready.then(() => {
+    const art = canvas(W, H);
+    const c = art.getContext('2d');
+    c.fillRect(0, 0, W, H);
+    const inside = frame(c, W, H, 3, C.ink, null);
+    const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
+    const titleEnd = Math.ceil((200 + document.querySelector('.title').offsetWidth) / SCALE);
+    const shift = title.length * 37;
+
+    // A slice of ground: turf on top, soil below, and a bed of glowing stones on the right.
+    const stones = heights(W, title.length * 13 + 7, 14, 1, 1);
+    const bed = (x) => Math.max(0, Math.min(1, (x - titleEnd - 10) / 50));
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+      if (!inner(x, y)) continue;
+      const heat = bed(x);
+      let col = y < 4 ? turf(x + shift, y - 1) : shade(soil('dirt', x + shift, y), 0.5 - (y - 4) * 0.006 + heat * Math.max(0, y - 3) * 0.045);
+      if (y === 4) col = shade(col, 0.7);
+      if (y >= stones[x] && dither(x, y, heat, false, true)) {
+        const j = y - stones[x], gap = (x + (j < 2 ? 0 : 3)) % 6 === 5;
+        col = gap ? (j < 3 ? C.flameHot : C.flame) : j === 0 ? C.emberLight : (x + j) % 3 ? C.emberDark : C.ember;
+      }
+      px(c, x, y, col);
+    }
+
+    // Icon slot on the left.
+    const icons = {
+      leaf: () => S.leaf(),
+      star: () => S.star(),
+      fire: () => S.fire(),
+      shovel: () => S.shovel(),
+      roast: () => S.roast(),
+      gear: () => S.gear(15),
+      puzzle: () => S.puzzle(),
+      question: () => S.question(),
+      hammer: () => S.hammer(),
+      bubble: () => S.bubble(),
+      scroll: () => S.scroll(),
+      arrow: () => {
+        const a = S.arrow(), t = S.tray();
+        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, 0]]);
+      },
+    };
+    const spr = icons[iconName]();
+    const slot = { x: 3, y: 1, w: 18, h: 18 };
+    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2), slot.y + Math.floor((slot.h - spr.h) / 2));
+
+    frame(c, W, H, 3, C.ink, null);
+    document.getElementById('art').prepend(scaled(art, SCALE));
+    ready();
+  }).catch((e) => console.error(e.message));
+</script>
+</body>
+</html>

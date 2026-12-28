@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "buried_delight_gametest",
+  "version": "1.0.0",
+  "name": "Buried Delight Game Tests",
+  "description": "The game tests for Buried Delight. Only used by the runGameTestServer task, never shipped.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "tech.jarno.buried_delight.fabric.gametest.FabricCookingPitTests"
+    ]
+  },
+  "depends": {
+    "buried_delight": "*"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "buried_delight:pit_cooking",
+  "ingredients": [
+    "#buried_delight:ingredients/dough",
+    "#buried_delight:ingredients/dough"
+  ],
+  "result": {
+    "id": "buried_delight:ash_bread",
+    "count": 3
+  },
+  "cook_time": 900,
+  "experience": 0.5
+}

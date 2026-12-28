@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:two_mud_sides_are_not_enough",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}

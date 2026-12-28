@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:soil_seasons_dishes_that_have_no_special_recipe",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}

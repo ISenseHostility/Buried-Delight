@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:mining_a_buried_pit_only_removes_the_cover",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

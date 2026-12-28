@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:a_buried_pit_survives_saving_and_loading",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}

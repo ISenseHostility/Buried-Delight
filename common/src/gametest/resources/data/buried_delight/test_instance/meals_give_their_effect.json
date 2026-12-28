@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:meals_give_their_effect",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

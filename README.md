@@ -1,61 +1,147 @@
-# Buried Delight
+<div align="center">
 
-A Farmer's Delight addon where you cook by burying food, and the ground you bury it in is part of the recipe.
+<img src="branding/banner.png" alt="Buried Delight" width="100%">
 
-This is a **0.1 prototype**: the pit, four soils and nine dishes, built to find out whether the idea is fun.
+[![Minecraft LTS: 1.20.1, 1.21.1 and 26.x](https://img.shields.io/badge/Minecraft%20LTS-1.20.1%20%7C%201.21.1%20%7C%2026.x-ee7429?style=for-the-badge&labelColor=2d1b13)](#supported-versions)
+[![Loaders: Fabric, Forge and NeoForge](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-5f9e37?style=for-the-badge&labelColor=2d1b13)](#supported-versions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f6c443?style=for-the-badge&labelColor=2d1b13)](LICENSE)
 
-- Minecraft 1.21.1, NeoForge 21.1.219 or newer
-- Farmer's Delight 1.3.0 or newer (required)
-- JEI (optional, shows the pit recipes)
+<a href="https://fabricmc.net/use/"><img src="branding/badges/fabric.png" alt="Runs on Fabric" height="40"></a>
+<a href="https://files.minecraftforge.net/"><img src="branding/badges/forge.png" alt="Runs on Forge" height="40"></a>
+<a href="https://neoforged.net/"><img src="branding/badges/neoforge.png" alt="Runs on NeoForge" height="40"></a>
+<br>
+<a href="https://www.curseforge.com/minecraft/mc-mods/farmers-delight"><img src="branding/badges/requires-farmers-delight.png" alt="Requires Farmer's Delight" height="40"></a>
+<a href="#supported-versions"><img src="branding/badges/minecraft.png" alt="Minecraft LTS: 1.20.1, 1.21.1 and 26.x" height="40"></a>
 
-## How to cook
+[Features](#features) · [How to cook](#how-to-cook) · [Soils](#soils) · [Dishes](#dishes) · [Installation](#installation) · [Supported versions](#supported-versions) · [For modpacks](#for-modpacks) · [FAQ](#faq) · [Building](#building-from-source) · [Support](#support)
 
-1. Dig a hole one block deep. Craft **Fire Stones** (3 cobblestone or similar in a T shape around 1 coal or charcoal) and place them at the bottom.
-2. Light them with flint and steel or a fire charge.
-3. Right-click the ingredients in, one at a time. The message above your hotbar tells you when they make a dish. An empty hand takes the last one back out.
-4. Right-click with any leaves (or a cabbage leaf, big dripleaf or lily pad) to wrap the food.
-5. Right-click with a soil block to bury it. All four sides of the hole must be solid.
-6. Watch the steam, then right-click with a shovel, or just mine the cover:
-   - thin wisps: still cooking
-   - a thick column: ready
-   - black smoke: burnt, which happens five minutes after it was ready
-7. Right-click to take one serving at a time.
+</div>
 
-Dig too early and you get the ingredients back, but the stones go cold. Break a wall and the cooking pauses until you fix it.
+<a name="about"></a>
+<img src="branding/headers/about.png" alt="About" width="100%">
 
-## Soils
+**Buried Delight** is an addon for [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) that takes the kitchen outside and puts it underground. **You cook by burying your food:** heat stones in a hole, lay leaves over the ingredients, cover them with earth, and dig dinner up when the steam says it's done.
 
-The four walls and the cover are five slots. If at least three are the same soil, it seasons the food.
+And **the ground is part of the recipe.** Bury the same chicken in mud instead of dirt and you get a different dish. Sand makes food quick to eat, moss makes it heal.
 
-| Soil | Blocks | Bonus |
-|---|---|---|
-| Dirt (or any mix) | everything else | none |
-| Mud | mud, packed mud, muddy mangrove roots | one extra serving |
-| Sand | sand, red sand | eaten in half the time |
-| Moss | moss block, mossy cobblestone | clears one harmful effect |
+<a name="features"></a>
+<img src="branding/headers/features.png" alt="Features" width="100%">
 
-## Dishes
+- **🕳️ Cook in the ground:** no new machine and no menu. The kitchen is a hole you dig yourself, and you do everything with the items in your hand.
+- **🪨 The soil is the seasoning:** the four walls and the cover decide how the meal turns out. Mud, sand and moss each give the food a bonus of their own.
+- **🍗 Nine dishes:** from Ember Roots and Ash Bread to a Pit Roast for three. Three of them only exist if you bury them in the right soil.
+- **💨 Read the steam:** thin wisps mean it's cooking, a thick column means it's ready, black smoke means you forgot about it.
+- **🔥 You can burn dinner:** five minutes after it's done, a meal turns into Charred Leftovers. Those still work as fuel and compost.
+- **⛏️ Honest pits:** dig too early and you get your ingredients back, but the stones go cold. Break a wall and the heat escapes until you fix it.
+- **💬 It tells you what's going on:** a short message above the hotbar says what the ingredients make, what's still missing and which soil you buried it in.
+- **📖 JEI support:** look up any dish in [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) to see its ingredients, cooking time and soil.
+- **🧩 Made for modpacks:** dishes and soils are plain datapack files, so you can add your own.
+- **🌐 Multi-loader:** Fabric, Forge and NeoForge, on Minecraft 1.20.1, 1.21.1 and 26.x.
 
-| Dish | Ingredients | Servings | Time |
-|---|---|---|---|
-| Ember Roots | potato, carrot, beetroot | 2 | 1:00 |
-| Pit Roast | 2 raw beef or mutton, potato, carrot, onion | 3 | 2:00 |
-| Pulled Pork Parcel | 2 raw pork, apple, onion | 2 | 2:00 |
-| Leaf-Wrapped Salmon | 2 raw salmon, sweet berries, kelp | 2 | 1:00 |
-| **Moss-Smoked Salmon** | the same, buried in **moss** | 2 | 1:30 |
-| Pit Chicken | 2 raw chicken, mushroom, rice | 2 | 1:30 |
-| **Beggar's Chicken** | the same, buried in **mud** | 2 + 1 | 2:00 |
-| Ash Bread | 2 wheat dough | 3 | 0:45 |
-| **Sand-Baked Bread** | the same, buried in **sand** | 3 | 0:45 |
+<a name="how-to-cook"></a>
+<img src="branding/headers/how-to-cook.png" alt="How to cook" width="100%">
 
-## For modpacks
+<img src="branding/how-to-cook.png" alt="Dig a hole, light the fire stones in it, add the food, wrap it in leaves, bury it, and dig it up when the steam is thick" width="100%">
 
-Recipes go in `data/<namespace>/recipe/`. `soil` is optional; a recipe that names one wins over a plain recipe with the same ingredients.
+1. **Dig a hole** one block deep, craft **Fire Stones** and put them at the bottom.
+   <br><img src="branding/items/fire_stones.png" alt="" width="32" height="32"> Fire Stones: 3 Cobblestone (or Blackstone, or Cobbled Deepslate) in a T shape around 1 Coal or Charcoal.
+2. **Light them** with Flint and Steel or a Fire Charge.
+3. **Add the ingredients** one at a time. The message above the hotbar tells you when they make a dish. An empty hand takes the last one back out.
+4. **Wrap the food** in any leaves, a Big Dripleaf, a Lily Pad or a Cabbage Leaf from Farmer's Delight.
+5. **Bury it** with a block of soil. All four sides of the hole have to be solid blocks, or the heat escapes.
+6. **Wait for the steam,** then use a shovel on the pit, or just mine the cover.
+7. **Serve:** every use takes one portion out.
+
+<img src="branding/steam.png" alt="Thin wisps: still cooking. A thick column: ready. Black smoke: burnt" width="100%">
+
+<a name="soils"></a>
+<img src="branding/headers/soils.png" alt="Soils" width="100%">
+
+<img src="branding/soils.png" alt="Dirt gives no bonus, mud gives one extra serving, sand makes food twice as fast to eat and moss clears a harmful effect" width="100%">
+
+The four walls and the cover are five spots. **If at least three of them are the same soil, it seasons the food.**
+
+| Soil | Blocks that count | What it does |
+| --- | --- | --- |
+| <img src="branding/soils/dirt.png" alt="" width="32" height="32"> **Dirt** | Anything else, or a mix | No bonus |
+| <img src="branding/soils/mud.png" alt="" width="32" height="32"> **Mud** | Mud, Packed Mud, Muddy Mangrove Roots | Keeps the food tender: **one extra serving** |
+| <img src="branding/soils/sand.png" alt="" width="32" height="32"> **Sand** | Sand, Red Sand (any block in `#minecraft:sand`) | Bakes it crisp: **eaten in half the time** |
+| <img src="branding/soils/moss.png" alt="" width="32" height="32"> **Moss** | Moss Block, Mossy Cobblestone (and Pale Moss on 26.x) | Fills it with herbs: **clears one harmful effect** |
+
+You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul sand or soul soil. Food remembers its soil, and the tooltip shows it.
+
+<a name="dishes"></a>
+<img src="branding/headers/dishes.png" alt="Dishes" width="100%">
+
+| Dish | Ingredients | Bury in | Time | Servings | Hunger | Effect |
+| --- | --- | --- | --- | --- | --- | --- |
+| <img src="branding/items/ember_roots.png" alt="" width="32" height="32"> **Ember Roots** | Potato, Carrot, Beetroot | Any soil | 1:00 | 2 | 8 | Nourishment, 1:00 |
+| <img src="branding/items/ash_bread.png" alt="" width="32" height="32"> **Ash Bread** | 2 Wheat Dough | Any soil | 0:45 | 3 | 6 | |
+| <img src="branding/items/sand_baked_bread.png" alt="" width="32" height="32"> **Sand-Baked Bread** | 2 Wheat Dough | **Sand** | 0:45 | 3 | 8 | |
+| <img src="branding/items/leaf_wrapped_salmon.png" alt="" width="32" height="32"> **Leaf-Wrapped Salmon** | 2 Raw Salmon, Sweet Berries, Kelp | Any soil | 1:00 | 2 | 10 | Comfort, 3:00 |
+| <img src="branding/items/moss_smoked_salmon.png" alt="" width="32" height="32"> **Moss-Smoked Salmon** | 2 Raw Salmon, Sweet Berries, Kelp | **Moss** | 1:30 | 2 | 12 | Comfort, 5:00 |
+| <img src="branding/items/pit_chicken.png" alt="" width="32" height="32"> **Pit Chicken** | 2 Raw Chicken, Mushroom, Rice | Any soil | 1:30 | 2 | 12 | Nourishment, 3:00 |
+| <img src="branding/items/beggars_chicken.png" alt="" width="32" height="32"> **Beggar's Chicken** | 2 Raw Chicken, Mushroom, Rice | **Mud** | 2:00 | 2 + 1 | 16 | Nourishment, 5:00 |
+| <img src="branding/items/pulled_pork_parcel.png" alt="" width="32" height="32"> **Pulled Pork Parcel** | 2 Raw Porkchops, Apple, Onion | Any soil | 2:00 | 2 | 12 | Nourishment, 3:00 |
+| <img src="branding/items/pit_roast.png" alt="" width="32" height="32"> **Pit Roast** | 2 Raw Beef or Mutton, Potato, Carrot, Onion | Any soil | 2:00 | 3 | 14 | Nourishment, 3:00 |
+| <img src="branding/items/charred_leftovers.png" alt="" width="32" height="32"> **Charred Leftovers** | Whatever you forgot | | 5:00 too long | As many as the dish | 2 | Smelts 4 items, or 65% on the compost heap |
+
+Every dish can be buried in every soil and gets that soil's bonus. The ones in **bold** soil need it: in any other soil the same ingredients make the regular dish.
+
+<a name="installation"></a>
+<img src="branding/headers/installation.png" alt="Installation" width="100%">
+
+1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for one of the [supported versions](#supported-versions).
+2. Download **Farmer's Delight** for that loader (see the table below) and, on Fabric, [**Fabric API**](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
+3. Put Buried Delight and its dependencies in your `mods` folder.
+4. Playing multiplayer? Install it on the server and on every client.
+
+<a name="supported-versions"></a>
+
+### Supported versions
+
+Every version below is a long-term support (**LTS**) version: they all get new features and bug fixes.
+
+| Minecraft | Branch | Fabric | Forge | NeoForge | Support |
+| --- | --- | --- | --- | --- | --- |
+| 26.4, 26.4.1 | [`main`](https://github.com/ISenseHostility/buried-delight/tree/main) | ✅ | ✅ | ✅ | Latest, **LTS** |
+| 26.1 – 26.3 | [`main`](https://github.com/ISenseHostility/buried-delight/tree/main) | ✅ | ✅ | ✅ | **LTS** |
+| 1.21.1 | [`1.21.1`](https://github.com/ISenseHostility/buried-delight/tree/1.21.1) | ✅ | ✅ | ✅ | **LTS** |
+| 1.20.1 | [`1.20.1`](https://github.com/ISenseHostility/buried-delight/tree/1.20.1) | ✅ | ✅ | Use the Forge jar | **LTS** |
+
+### Which Farmer's Delight?
+
+Farmer's Delight itself doesn't exist for every loader. Where it does, Buried Delight needs it. Where it doesn't, Buried Delight runs on its own.
+
+| Minecraft | Fabric | Forge | NeoForge |
+| --- | --- | --- | --- |
+| 26.x | [Refabricated](https://www.curseforge.com/minecraft/mc-mods/farmers-delight-refabricated) | Optional, no release yet | Optional, no official release yet |
+| 1.21.1 | [Refabricated](https://www.curseforge.com/minecraft/mc-mods/farmers-delight-refabricated) | Optional, no release | [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) |
+| 1.20.1 | [Refabricated](https://www.curseforge.com/minecraft/mc-mods/farmers-delight-refabricated) | [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) | [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) (Forge) |
+
+Without Farmer's Delight, vanilla items and effects fill in: an **Allium** counts as an onion and **Wheat** as rice and dough, Nourishment becomes Absorption, and Comfort becomes a short Regeneration. Install Farmer's Delight later and the real ones take over by themselves.
+
+<a name="compatibility"></a>
+<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+
+- **Other mods' food:** recipes accept the shared tags for raw meat, crops, mushrooms and dough, so ingredients from other mods work too.
+- **Leaves:** any leaves wrap a meal, modded ones included. Modpacks can add more to `#buried_delight:leaf_wraps`.
+- **Soil:** blocks from other mods count once they're in `#buried_delight:soils/mud`, `soils/sand` or `soils/moss`. What can cover a pit is up to `#buried_delight:pit_covers`.
+- **JEI:** shows every pit recipe with its soil, on every loader except Forge for 26.x, which JEI doesn't support.
+
+Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/buried-delight/issues).
+
+<a name="for-modpacks"></a>
+<img src="branding/headers/modpacks.png" alt="For modpacks" width="100%">
+
+Recipes and soils are datapack files. These examples are for **26.x**, the differences are below.
+
+**A dish** goes in `data/<namespace>/recipe/`. `soil` is optional: a recipe that names one wins over a plain recipe with the same ingredients. `cook_time` is in ticks (20 per second).
 
 ```json
 {
   "type": "buried_delight:pit_cooking",
-  "ingredients": [{ "tag": "c:foods/raw_chicken" }, { "item": "minecraft:kelp" }],
+  "ingredients": ["#c:foods/raw_chicken", "minecraft:kelp"],
   "soil": "buried_delight:mud",
   "result": { "id": "minecraft:cooked_chicken", "count": 2 },
   "cook_time": 1200,
@@ -63,7 +149,7 @@ Recipes go in `data/<namespace>/recipe/`. `soil` is optional; a recipe that name
 }
 ```
 
-Soils go in `data/<namespace>/buried_delight/soil/`. Every field except `blocks` is optional.
+**A soil** goes in `data/<namespace>/buried_delight/soil/`. Everything except `blocks` is optional.
 
 ```json
 {
@@ -74,28 +160,78 @@ Soils go in `data/<namespace>/buried_delight/soil/`. Every field except `blocks`
 }
 ```
 
-Name a new soil with the language keys `soil.<namespace>.<name>` and `soil.<namespace>.<name>.bonus`. The item tags `buried_delight:pit_covers` and `buried_delight:leaf_wraps` decide what can bury and wrap a pit.
+Name it with the language keys `soil.<namespace>.<name>` and `soil.<namespace>.<name>.bonus`.
 
-## Not in this prototype
+| | 26.x | 1.21.1 | 1.20.1 |
+| --- | --- | --- | --- |
+| Recipe folder | `recipe` | `recipe` | `recipes` |
+| Ingredient | `"minecraft:kelp"`, `"#c:foods/raw_chicken"` | `{ "item": "minecraft:kelp" }`, `{ "tag": "c:foods/raw_chicken" }` | `{ "item": "minecraft:kelp" }`, `{ "tag": "…" }` |
+| Result | `{ "id": …, "count": … }` | `{ "id": …, "count": … }` | `{ "item": …, "count": … }` |
 
-Clay, snow and soul soil; buried crocks that age over days; animals that sniff out and dig up food; lost larders in villages and trail ruins.
+<a name="faq"></a>
+<img src="branding/headers/faq.png" alt="FAQ" width="100%">
 
-## Development
+**Why won't my food cook?**
+Something is letting the heat out. All four sides of the hole have to be full, solid blocks. The pit says so when you use it.
 
-Build the jar into `build/libs`:
+**Which soil did I bury it in?**
+The message says so as you cover the pit, and the food keeps it in its tooltip. If you get no bonus, fewer than three of the five blocks were the same soil.
+
+**Can I leave a pit alone?**
+Yes, but not for too long. A pit only cooks while its chunk is loaded, and burns five minutes after it's ready.
+
+**Can I add it to an existing world?**
+Yes. It adds no world generation, so nothing you already have changes.
+
+**Forge says my world uses "experimental settings"?**
+Minecraft says that on Forge 1.21.1 and newer about every mod that adds its own kind of data to a world, like the soils here. It's safe to continue.
+
+**Does it need to be on the server?**
+Yes. In multiplayer, install it on the server and on every client.
+
+<a name="building-from-source"></a>
+<img src="branding/headers/building.png" alt="Building from source" width="100%">
+
+Gradle has to run on Java 25.
 
 ```bash
-./gradlew build
+git clone https://github.com/ISenseHostility/buried-delight.git
 ```
-
-Play with Farmer's Delight and JEI loaded:
 
 ```bash
-./gradlew runClient
+cd buried-delight && ./gradlew build -Pmc=26.4
 ```
 
-Run the game tests in `src/gametest`:
+`-Pmc` picks the Minecraft target: `26.1` (one jar for 26.1, 26.1.1 and 26.1.2), `26.2`, `26.3` or `26.4` (one jar for 26.4 and 26.4.1). Without it you get `mc` from `gradle.properties`. The jars end up in `<loader>/build/libs`, and `./build-all.sh` builds every target and collects the jars in `build/release`. For a test run in a development client, use `./gradlew :fabric:runClient`, `:forge:runClient` or `:neoforge:runClient`.
+
+**Branches:** `main` builds 26.1 to 26.4.1. Minecraft 1.21.1 and 1.20.1 each have a branch of their own.
+
+**Version-specific code:** where Minecraft changed something the mod uses, a project has `src/before_<version>` and `src/from_<version>` folders next to `src/main`, and the build adds the ones that match the target. The boundaries are listed in `buildSrc/src/main/groovy/multiloader-common.gradle`.
+
+**Tests:** the pit, the soils and the dishes are covered by GameTests, Minecraft's built-in automated tests. The task starts a server for one loader, runs every test and stops:
 
 ```bash
-./gradlew runGameTestServer
+./gradlew :fabric:runGameTestServer -Pmc=26.4
 ```
+
+**Project layout**
+
+| Path | What's in it |
+| --- | --- |
+| [`common/`](common) | All game logic, data and assets, written against vanilla and JEI's API |
+| [`fabric/`](fabric), [`forge/`](forge), [`neoforge/`](neoforge) | Each loader's entrypoint: registration, events and the renderer |
+| [`common/src/gametest/`](common/src/gametest) | The GameTests, shared by every loader |
+| [`versions/`](versions) | One properties file per Minecraft target: the Minecraft, loader and library versions and the pack formats |
+| [`buildSrc/`](buildSrc) | Shared Gradle conventions, based on the MultiLoader-Template |
+| [`branding/`](branding) | Logo, banners, diagrams, headers and badges, rendered from code |
+
+Farmer's Delight isn't needed to compile: the mod looks up its items and effects by name when the game runs.
+
+<a name="support"></a>
+<img src="branding/headers/support.png" alt="Support" width="100%">
+
+Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/buried-delight/issues). Please include your Minecraft version, mod loader and a log if something crashed.
+
+Buried Delight is © 2026 ISenseHostility and released under the [MIT License](LICENSE). Farmer's Delight is made by [vectorwing](https://github.com/vectorwing/FarmersDelight); this addon is not part of it.
+
+<img src="branding/footer.png" alt="Happy digging" width="100%">

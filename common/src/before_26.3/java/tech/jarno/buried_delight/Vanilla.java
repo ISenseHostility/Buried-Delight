@@ -1,0 +1,36 @@
+package tech.jarno.buried_delight;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+/** The vanilla calls that differ between the Minecraft versions this branch builds for. */
+public final class Vanilla {
+    public static final Codec<HolderSet<Block>> BLOCKS_CODEC = RegistryCodecs.homogeneousList(Registries.BLOCK);
+
+    /** Charred leftovers are good for something: they burn half as long as coal, and compost like a crop. */
+    public static final int CHARRED_LEFTOVERS_BURN_TIME = 800;
+    public static final float CHARRED_LEFTOVERS_COMPOST_CHANCE = 0.65F;
+
+    private Vanilla() {
+    }
+
+    /** Before Minecraft 26.3, fuel and compost weren't item components. Each loader registers them instead. */
+    public static Item.Properties charredLeftovers(Item.Properties properties) {
+        return properties;
+    }
+
+    public static BlockBehaviour.Properties neverBlocksView(BlockBehaviour.Properties properties) {
+        return properties.isViewBlocking((state, level, pos) -> false);
+    }
+
+    public static void drop(Player player, ItemStack stack) {
+        player.drop(stack, false);
+    }
+}

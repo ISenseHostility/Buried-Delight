@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Buried Delight: sprite sheet</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; padding: 24px; width: 1600px; background: #492e1e; }
+</style>
+</head>
+<body>
+<div id="art"></div>
+<script>
+  // Every hand-made sprite at 6x, plus the mod icon: a quick way to review the art (not published).
+  const { S, canvas, draw, pit, icon, scaled, ready } = PX;
+  const art = document.getElementById('art');
+  const list = [
+    S.buriedRoast(), S.roast(), S.leaf(), S.shovel(), S.fire(), S.block('dirt'), S.block('mud'), S.block('sand'), S.block('moss'),
+    S.star(), S.arrow(), S.next(), S.question(), S.gear(15), S.puzzle(), S.bubble(), S.hammer(), S.scroll(),
+  ];
+  list.forEach((s) => { const c = canvas(s.w, s.h); draw(c.getContext('2d'), s, 0, 0); art.appendChild(scaled(c, 6)); });
+  ['wisps', 'column', 'smoke'].forEach((steam) => {
+    const c = canvas(28, 40);
+    pit(c.getContext('2d'), 0, 0, 28, 40, { ground: 20, hole: { x: 7, w: 14, h: 14 }, stones: 'hot', food: S.roast(), leaves: true, cover: true, steam });
+    art.appendChild(scaled(c, 6));
+  });
+  art.appendChild(scaled(icon(), 16));
+  art.appendChild(scaled(icon(), 6));
+  ready();
+</script>
+</body>
+</html>

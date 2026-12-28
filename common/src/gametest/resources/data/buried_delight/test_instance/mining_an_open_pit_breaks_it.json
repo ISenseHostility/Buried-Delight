@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:mining_an_open_pit_breaks_it",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

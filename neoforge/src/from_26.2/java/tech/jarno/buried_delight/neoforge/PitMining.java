@@ -1,0 +1,19 @@
+package tech.jarno.buried_delight.neoforge;
+
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import tech.jarno.buried_delight.block.CookingPitBlock;
+
+/** Mining a buried pit digs it up instead. */
+final class PitMining {
+    private PitMining() {
+    }
+
+    static void register() {
+        NeoForge.EVENT_BUS.addListener((BreakBlockEvent event) -> {
+            if (CookingPitBlock.digInsteadOfBreaking(event.getLevel(), event.getPos(), event.getState(), event.getPlayer())) {
+                event.setCanceled(true);
+            }
+        });
+    }
+}

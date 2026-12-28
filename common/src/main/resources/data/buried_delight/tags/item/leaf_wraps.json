@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:leaves",
+    "minecraft:big_dripleaf",
+    "minecraft:lily_pad",
+    {
+      "id": "farmersdelight:cabbage_leaf",
+      "required": false
+    }
+  ]
+}

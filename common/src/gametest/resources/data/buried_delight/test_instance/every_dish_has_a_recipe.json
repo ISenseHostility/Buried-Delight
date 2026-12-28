@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:every_dish_has_a_recipe",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

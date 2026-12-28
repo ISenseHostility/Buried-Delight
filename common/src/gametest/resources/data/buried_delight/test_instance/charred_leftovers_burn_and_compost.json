@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:charred_leftovers_burn_and_compost",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

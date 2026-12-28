@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:destroying_a_buried_pit_drops_what_is_really_inside",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

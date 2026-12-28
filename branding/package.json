@@ -1,0 +1,11 @@
+{
+  "name": "buried-delight-branding",
+  "private": true,
+  "description": "Renders the Buried Delight logo, banners, section headers, diagrams and badges.",
+  "scripts": {
+    "render": "node render.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.50.0"
+  }
+}

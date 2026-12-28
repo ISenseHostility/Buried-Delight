@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    " S "
+  ],
+  "key": {
+    "S": "#minecraft:stone_crafting_materials",
+    "C": "#minecraft:coals"
+  },
+  "result": {
+    "id": "buried_delight:fire_stones"
+  }
+}

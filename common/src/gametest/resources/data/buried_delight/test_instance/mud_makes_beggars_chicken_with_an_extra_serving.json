@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:mud_makes_beggars_chicken_with_an_extra_serving",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}

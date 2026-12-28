@@ -1,0 +1,21 @@
+{
+  "values": [
+    "minecraft:wheat",
+    {
+      "id": "farmersdelight:wheat_dough",
+      "required": false
+    },
+    {
+      "id": "#c:foods/dough",
+      "required": false
+    },
+    {
+      "id": "#c:foods/doughs",
+      "required": false
+    },
+    {
+      "id": "#c:dough",
+      "required": false
+    }
+  ]
+}

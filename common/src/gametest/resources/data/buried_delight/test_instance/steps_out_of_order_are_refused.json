@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:steps_out_of_order_are_refused",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

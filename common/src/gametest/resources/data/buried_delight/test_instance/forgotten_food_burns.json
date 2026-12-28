@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:forgotten_food_burns",
+  "structure": "buried_delight:empty",
+  "max_ticks": 9000,
+  "required": true
+}

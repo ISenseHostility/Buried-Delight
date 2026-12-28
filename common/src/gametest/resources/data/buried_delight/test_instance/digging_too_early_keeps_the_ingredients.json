@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:digging_too_early_keeps_the_ingredients",
+  "structure": "buried_delight:empty",
+  "max_ticks": 200,
+  "required": true
+}

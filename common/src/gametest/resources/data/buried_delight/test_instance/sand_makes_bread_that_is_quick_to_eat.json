@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:sand_makes_bread_that_is_quick_to_eat",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}

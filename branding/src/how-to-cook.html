@@ -1,0 +1,85 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Buried Delight: how to cook</title>
+<link rel="stylesheet" href="lib/base.css">
+<script src="lib/pixel.js"></script>
+<style>
+  #art { width: 1600px; height: 432px; }
+  .step { position: absolute; width: 256px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .step b {
+    font: 44px/0.8 'Jersey 10', sans-serif; font-weight: normal; color: var(--cream); white-space: nowrap;
+    text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink),
+      4px 4px 0 var(--ink), -4px 4px 0 var(--ink), 0 8px 0 var(--ink);
+  }
+  .step span { font: 700 14px/1.3 'Silkscreen', monospace; letter-spacing: 1px; color: var(--leaf-light); margin-top: 8px; }
+  .num {
+    position: absolute; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;
+    font: 40px/1 'Jersey 10', sans-serif; color: var(--cream-light); text-shadow: 0 4px 0 var(--ink);
+  }
+</style>
+</head>
+<body>
+<div id="art"><div class="layer" id="labels"></div></div>
+<script>
+  const { C, canvas, px, vGradient, draw, bevel, S, pit, frame, grain, scaled, ready } = PX;
+  const SCALE = 8, W = 200, H = 54, CARD = 26, GAP = 6, X0 = 7, Y0 = 4, CH = 34;
+  const hole = { x: 5, w: 14, h: 14 }, food = S.roast();
+  const STEPS = [
+    { title: 'Dig a hole', detail: 'One block deep', pit: {}, extra: [S.shovel(), 14, 3] },
+    { title: 'Light stones', detail: 'Flint and steel', pit: { stones: 'hot' }, extra: [S.fire(), 7, 9] },
+    { title: 'Add food', detail: 'One by one', pit: { stones: 'hot', food } },
+    { title: 'Wrap it', detail: 'Any leaves', pit: { stones: 'hot', food, leaves: true, foodHeight: 8 } },
+    { title: 'Bury it', detail: 'Any soil', pit: { stones: 'hot', leaves: true, cover: true, steam: 'wisps' } },
+    { title: 'Dig it up', detail: 'At thick steam', pit: { stones: 'hot', leaves: true, cover: true, steam: 'column' } },
+  ];
+
+  const art = canvas(W, H);
+  const c = art.getContext('2d');
+  vGradient(c, 0, 0, W, H, [C.d4, C.d3, C.d3, C.d2]);
+  const inside = frame(c, W, H, 4, C.ink, null);
+  grain(c, 1, 1, W - 2, H - 2, 21, 0.04, [C.d2, C.d5], inside);
+  for (let x = 2; x < W - 2; x++) { px(c, x, 1, C.d6); px(c, x, H - 2, C.d1); }
+  const edge = (x0) => {
+    // An ink border, with the corners knocked off.
+    for (let i = 1; i < CARD - 1; i++) { px(c, x0 + i, Y0, C.ink); px(c, x0 + i, Y0 + CH - 1, C.ink); px(c, x0 + i, Y0 + CH, C.d1); }
+    for (let j = 1; j < CH - 1; j++) { px(c, x0, Y0 + j, C.ink); px(c, x0 + CARD - 1, Y0 + j, C.ink); }
+    [[1, 1], [CARD - 2, 1], [1, CH - 2], [CARD - 2, CH - 2]].forEach(([i, j]) => px(c, x0 + i, Y0 + j, C.ink));
+  };
+
+  STEPS.forEach((card, i) => {
+    const x0 = X0 + i * (CARD + GAP);
+    pit(c, x0 + 1, Y0 + 1, CARD - 2, CH - 2, { ground: 14, hole, ...card.pit });
+    if (card.extra) draw(c, card.extra[0], x0 + 1 + card.extra[1], Y0 + 1 + card.extra[2]);
+    edge(x0);
+
+    // Step number on an ember tile in the corner.
+    const tile = bevel(5, 5, (x, y) => !((x === 0 || x === 4) && (y === 0 || y === 4)), { fill: C.ember, light: C.emberLight, dark: C.emberDark, outline: C.ink });
+    draw(c, tile, x0 - 1, Y0 - 1);
+    if (i < STEPS.length - 1) {
+      const arrow = S.next();
+      draw(c, arrow, x0 + CARD - 2, Y0 + 20);
+    }
+
+    const label = document.createElement('div');
+    label.className = 'step';
+    label.style.left = ((x0 + CARD / 2) * SCALE - 128) + 'px';
+    label.style.top = (Y0 + CH + 4) * SCALE + 'px';
+    label.innerHTML = `<b>${card.title}</b><span>${card.detail}</span>`;
+    document.getElementById('labels').appendChild(label);
+
+    const num = document.createElement('div');
+    num.className = 'num';
+    num.style.left = (x0 - 1) * SCALE + 4 + 'px';
+    num.style.top = (Y0 - 1) * SCALE + 4 + 'px';
+    num.textContent = i + 1;
+    document.getElementById('labels').appendChild(num);
+  });
+
+  frame(c, W, H, 4, C.ink, null);
+  document.getElementById('art').prepend(scaled(art, SCALE));
+  ready();
+</script>
+</body>
+</html>

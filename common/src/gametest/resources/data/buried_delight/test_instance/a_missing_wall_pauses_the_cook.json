@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:a_missing_wall_pauses_the_cook",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}
