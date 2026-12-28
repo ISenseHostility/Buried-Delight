@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "stage=cold": {
+      "model": "buried_delight:block/cooking_pit_cold"
+    },
+    "stage=hot": {
+      "model": "buried_delight:block/cooking_pit_hot"
+    },
+    "stage=wrapped": {
+      "model": "buried_delight:block/cooking_pit_wrapped"
+    },
+    "stage=cooking": {
+      "model": "buried_delight:block/cooking_pit_buried"
+    },
+    "stage=ready": {
+      "model": "buried_delight:block/cooking_pit_buried"
+    },
+    "stage=burnt": {
+      "model": "buried_delight:block/cooking_pit_buried"
+    },
+    "stage=served": {
+      "model": "buried_delight:block/cooking_pit_served"
+    }
+  }
+}

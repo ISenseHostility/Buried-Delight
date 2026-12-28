@@ -1,0 +1,23 @@
+{
+  "type": "buried_delight:pit_cooking",
+  "ingredients": [
+    {
+      "tag": "c:foods/raw_chicken"
+    },
+    {
+      "tag": "c:foods/raw_chicken"
+    },
+    {
+      "tag": "c:mushrooms"
+    },
+    {
+      "tag": "c:crops/rice"
+    }
+  ],
+  "result": {
+    "id": "buried_delight:pit_chicken",
+    "count": 2
+  },
+  "cook_time": 1800,
+  "experience": 1.0
+}

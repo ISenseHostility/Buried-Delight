@@ -1,0 +1,23 @@
+{
+  "type": "buried_delight:pit_cooking",
+  "ingredients": [
+    {
+      "tag": "c:foods/raw_salmon"
+    },
+    {
+      "tag": "c:foods/raw_salmon"
+    },
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:kelp"
+    }
+  ],
+  "result": {
+    "id": "buried_delight:leaf_wrapped_salmon",
+    "count": 2
+  },
+  "cook_time": 1200,
+  "experience": 1.0
+}

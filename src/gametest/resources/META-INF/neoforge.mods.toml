@@ -1,0 +1,15 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="buried_delight_gametest"
+version="0"
+displayName="Buried Delight Game Tests"
+
+[[dependencies.buried_delight_gametest]]
+modId="buried_delight"
+type="required"
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
