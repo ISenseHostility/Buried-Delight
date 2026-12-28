@@ -1,101 +1,53 @@
-# Buried Delight
+<div align="center">
 
-A Farmer's Delight addon where you cook by burying food, and the ground you bury it in is part of the recipe.
+<img src="https://raw.githubusercontent.com/ISenseHostility/buried-delight/HEAD/branding/banner.png" alt="Buried Delight" width="100%">
 
-This is a **0.1 prototype**: the pit, four soils and nine dishes, built to find out whether the idea is fun.
+[![Minecraft 1.21.1 LTS](https://img.shields.io/badge/Minecraft-1.21.1%20LTS-ee7429?style=for-the-badge&labelColor=2d1b13)](https://github.com/ISenseHostility/buried-delight#supported-versions)
+[![License: MIT](https://img.shields.io/badge/License-MIT-f6c443?style=for-the-badge&labelColor=2d1b13)](LICENSE)
 
-- Minecraft 1.21.1, NeoForge 21.1.219 or newer
-- Farmer's Delight 1.3.0 or newer (required)
-- JEI (optional, shows the pit recipes)
+</div>
 
-## How to cook
+# Buried Delight for Minecraft 1.21.1 (LTS)
 
-1. Dig a hole one block deep. Craft **Fire Stones** (3 cobblestone or similar in a T shape around 1 coal or charcoal) and place them at the bottom.
-2. Light them with flint and steel or a fire charge.
-3. Right-click the ingredients in, one at a time. The message above your hotbar tells you when they make a dish. An empty hand takes the last one back out.
-4. Right-click with any leaves (or a cabbage leaf, big dripleaf or lily pad) to wrap the food.
-5. Right-click with a soil block to bury it. All four sides of the hole must be solid.
-6. Watch the steam, then right-click with a shovel, or just mine the cover:
-   - thin wisps: still cooking
-   - a thick column: ready
-   - black smoke: burnt, which happens five minutes after it was ready
-7. Right-click to take one serving at a time.
+An addon for [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) where you cook by burying food, and the ground you bury it in is part of the recipe.
 
-Dig too early and you get the ingredients back, but the stones go cold. Break a wall and the cooking pauses until you fix it.
+**What it does, how to cook and every dish: see the [main README](https://github.com/ISenseHostility/buried-delight#readme).** This branch holds the code for Minecraft 1.21.1, a long-term support (**LTS**) version: it gets the same new features and bug fixes as the newest one.
 
-## Soils
+| Jar | Runs on | Needs |
+| --- | --- | --- |
+| `buried_delight-fabric-1.21.1-*.jar` | Fabric Loader 0.16+ | [Farmer's Delight Refabricated](https://www.curseforge.com/minecraft/mc-mods/farmers-delight-refabricated), [Fabric API](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| `buried_delight-forge-1.21.1-*.jar` | Forge 52+ | Nothing |
+| `buried_delight-neoforge-1.21.1-*.jar` | NeoForge 21.1+ | [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) 1.3.0+ |
 
-The four walls and the cover are five slots. If at least three are the same soil, it seasons the food.
+There is no Farmer's Delight for Forge on 1.21.1. There, vanilla items and effects fill in: an Allium counts as an onion and Wheat as rice and dough, Nourishment becomes Absorption, and Comfort becomes a short Regeneration.
 
-| Soil | Blocks | Bonus |
-|---|---|---|
-| Dirt (or any mix) | everything else | none |
-| Mud | mud, packed mud, muddy mangrove roots | one extra serving |
-| Sand | sand, red sand | eaten in half the time |
-| Moss | moss block, mossy cobblestone | clears one harmful effect |
+## Building
 
-## Dishes
-
-| Dish | Ingredients | Servings | Time |
-|---|---|---|---|
-| Ember Roots | potato, carrot, beetroot | 2 | 1:00 |
-| Pit Roast | 2 raw beef or mutton, potato, carrot, onion | 3 | 2:00 |
-| Pulled Pork Parcel | 2 raw pork, apple, onion | 2 | 2:00 |
-| Leaf-Wrapped Salmon | 2 raw salmon, sweet berries, kelp | 2 | 1:00 |
-| **Moss-Smoked Salmon** | the same, buried in **moss** | 2 | 1:30 |
-| Pit Chicken | 2 raw chicken, mushroom, rice | 2 | 1:30 |
-| **Beggar's Chicken** | the same, buried in **mud** | 2 + 1 | 2:00 |
-| Ash Bread | 2 wheat dough | 3 | 0:45 |
-| **Sand-Baked Bread** | the same, buried in **sand** | 3 | 0:45 |
-
-## For modpacks
-
-Recipes go in `data/<namespace>/recipe/`. `soil` is optional; a recipe that names one wins over a plain recipe with the same ingredients.
-
-```json
-{
-  "type": "buried_delight:pit_cooking",
-  "ingredients": [{ "tag": "c:foods/raw_chicken" }, { "item": "minecraft:kelp" }],
-  "soil": "buried_delight:mud",
-  "result": { "id": "minecraft:cooked_chicken", "count": 2 },
-  "cook_time": 1200,
-  "experience": 1.0
-}
-```
-
-Soils go in `data/<namespace>/buried_delight/soil/`. Every field except `blocks` is optional.
-
-```json
-{
-  "blocks": "#mypack:volcanic_soils",
-  "extra_servings": 0,
-  "eat_time_multiplier": 1.0,
-  "clears_harmful_effect": false
-}
-```
-
-Name a new soil with the language keys `soil.<namespace>.<name>` and `soil.<namespace>.<name>.bonus`. The item tags `buried_delight:pit_covers` and `buried_delight:leaf_wraps` decide what can bury and wrap a pit.
-
-## Not in this prototype
-
-Clay, snow and soul soil; buried crocks that age over days; animals that sniff out and dig up food; lost larders in villages and trail ruins.
-
-## Development
-
-Build the jar into `build/libs`:
+Gradle has to run on Java 25. The mod itself is compiled for Java 21.
 
 ```bash
 ./gradlew build
 ```
 
-Play with Farmer's Delight and JEI loaded:
+The jars end up in `<loader>/build/libs`. For a test run in a development client, use `./gradlew :fabric:runClient`, `:forge:runClient` or `:neoforge:runClient`.
+
+Run the GameTests, which cover the pit, the soils and the dishes, on a server for one loader:
 
 ```bash
-./gradlew runClient
+./gradlew :fabric:runGameTestServer
 ```
 
-Run the game tests in `src/gametest`:
+Swap `fabric` for `forge` or `neoforge`. Fabric and NeoForge run with Farmer's Delight, Forge without.
 
-```bash
-./gradlew runGameTestServer
-```
+## Layout
+
+- `common/`: all game logic, data and assets, written against vanilla and JEI's API.
+- `fabric/`, `forge/`, `neoforge/`: each loader's entrypoint, with registration, events and the renderer.
+- `common/src/gametest/`: the GameTests, shared by every loader.
+- `buildSrc/`: shared Gradle conventions, based on the MultiLoader-Template.
+
+The logo and other artwork live in [`branding/`](https://github.com/ISenseHostility/buried-delight/tree/HEAD/branding) on the default branch.
+
+## License
+
+Buried Delight is © 2026 ISenseHostility and released under the [MIT License](LICENSE).

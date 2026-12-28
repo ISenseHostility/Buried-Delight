@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${description}",
+  "authors": [
+    "${mod_author}"
+  ],
+  "contact": {
+    "homepage": "https://github.com/ISenseHostility/buried-delight",
+    "sources": "https://github.com/ISenseHostility/buried-delight",
+    "issues": "https://github.com/ISenseHostility/buried-delight/issues"
+  },
+  "license": "${license}",
+  "icon": "${mod_id}.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "tech.jarno.buried_delight.fabric.FabricBuriedDelight"
+    ],
+    "client": [
+      "tech.jarno.buried_delight.fabric.client.FabricBuriedDelightClient"
+    ],
+    "jei_mod_plugin": [
+      "tech.jarno.buried_delight.compat.jei.BuriedDelightJeiPlugin"
+    ]
+  },
+  "mixins": [
+    "${mod_id}.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": "${fabric_loader_version_range}",
+    "fabric-api": "*",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=${java_version}",
+    "farmersdelight": "*"
+  }
+}

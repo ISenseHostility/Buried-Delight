@@ -1,0 +1,22 @@
+{
+  "values": [
+    "minecraft:beef",
+    "minecraft:mutton",
+    {
+      "id": "#c:foods/raw_beef",
+      "required": false
+    },
+    {
+      "id": "#c:foods/raw_mutton",
+      "required": false
+    },
+    {
+      "id": "#c:foods/raw_meats/raw_beef",
+      "required": false
+    },
+    {
+      "id": "#c:foods/raw_meats/raw_mutton",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "type": "buried_delight:pit_cooking",
+  "ingredients": [
+    {
+      "tag": "buried_delight:ingredients/pork"
+    },
+    {
+      "tag": "buried_delight:ingredients/pork"
+    },
+    {
+      "item": "minecraft:apple"
+    },
+    {
+      "tag": "buried_delight:ingredients/onions"
+    }
+  ],
+  "result": {
+    "id": "buried_delight:pulled_pork_parcel",
+    "count": 2
+  },
+  "cook_time": 2400,
+  "experience": 1.5
+}

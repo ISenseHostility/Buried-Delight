@@ -1,0 +1,17 @@
+{
+  "values": [
+    "minecraft:allium",
+    {
+      "id": "farmersdelight:onion",
+      "required": false
+    },
+    {
+      "id": "#c:crops/onion",
+      "required": false
+    },
+    {
+      "id": "#c:foods/onion",
+      "required": false
+    }
+  ]
+}

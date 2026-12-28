@@ -1,0 +1,24 @@
+{
+  "type": "buried_delight:pit_cooking",
+  "ingredients": [
+    {
+      "tag": "buried_delight:ingredients/chicken"
+    },
+    {
+      "tag": "buried_delight:ingredients/chicken"
+    },
+    {
+      "tag": "buried_delight:ingredients/mushrooms"
+    },
+    {
+      "tag": "buried_delight:ingredients/grains"
+    }
+  ],
+  "soil": "buried_delight:mud",
+  "result": {
+    "id": "buried_delight:beggars_chicken",
+    "count": 2
+  },
+  "cook_time": 2400,
+  "experience": 2.0
+}
