@@ -21,16 +21,14 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, glow, dither, draw, compose, shade, soil, turf, S, frame, scaled, heights, ready, param } = PX;
+  const { C, px, dither, draw, compose, shade, soil, turf, S, frame, heights, clock, sway, loop, coal, glint, sparks, crumbs, show, param } = PX;
   const W = 200, H = 20, SCALE = 8;
   const title = param('title', 'Section');
   const iconName = param('icon', 'star');
   document.querySelector('.back').textContent = title;
   document.querySelector('.front i').textContent = title;
 
-  document.fonts.ready.then(() => {
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+  document.fonts.ready.then(() => show(W, H, SCALE, (c) => {
     c.fillRect(0, 0, W, H);
     const inside = frame(c, W, H, 3, C.ink, null);
     const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
@@ -43,41 +41,60 @@
     for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
       if (!inner(x, y)) continue;
       const heat = bed(x);
-      let col = y < 4 ? turf(x + shift, y - 1) : shade(soil('dirt', x + shift, y), 0.5 - (y - 4) * 0.006 + heat * Math.max(0, y - 3) * 0.045);
+      let col = y < 4 ? turf(x + shift, y - 1, Math.abs(x + 12 - loop() * (W + 30)) < 7) : shade(soil('dirt', x + shift, y), 0.5 - (y - 4) * 0.006 + heat * Math.max(0, y - 3) * 0.045);
       if (y === 4) col = shade(col, 0.7);
       if (y >= stones[x] && dither(x, y, heat, false, true)) {
         const j = y - stones[x], gap = (x + (j < 2 ? 0 : 3)) % 6 === 5;
-        col = gap ? (j < 3 ? C.flameHot : C.flame) : j === 0 ? C.emberLight : (x + j) % 3 ? C.emberDark : C.ember;
+        col = coal(gap ? (j < 3 ? C.flameHot : C.flame) : j === 0 ? C.emberLight : (x + j) % 3 ? C.emberDark : C.ember, x, j);
       }
       px(c, x, y, col);
     }
 
-    // Icon slot on the left.
+    // Sparks fly off the stones.
+    sparks(c, [0.3, 0.75, 0.5, 0.95].map((at, i) => {
+      const x = Math.round(titleEnd + 34 + at * (W - titleEnd - 40));
+      return [x, stones[x] - 1, 2 + i * 3];
+    }), clock.at, (x, y) => inner(x, y) && y > 5);
+
+    // Icon slot on the left. Every icon moves a little.
+    const bob = Math.round(0.8 * sway());
     const icons = {
-      leaf: () => S.leaf(),
-      star: () => S.star(),
+      leaf: () => glint(S.leaf()),
+      star: () => {
+        // Twinkles in two corners.
+        const shine = sway(), dot = (color) => ({ w: 1, h: 1, data: [[color]] }), parts = [[S.star(), 2, 2]];
+        [[2, 3], [12, 11]].forEach(([x, y]) => {
+          if (shine > 0.75) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([i, j]) => parts.push([dot(C.goldLight), x + i, y + j]));
+          if (shine > 0.3) parts.push([dot(C.white), x, y]);
+        });
+        return compose(15, 15, parts);
+      },
       fire: () => S.fire(),
       shovel: () => S.shovel(),
-      roast: () => S.roast(),
+      roast: () => glint(S.roast()),
       gear: () => S.gear(15),
       puzzle: () => S.puzzle(),
       question: () => S.question(),
       hammer: () => S.hammer(),
-      bubble: () => S.bubble(),
-      scroll: () => S.scroll(),
+      bubble: () => S.bubble([3, 0, 1, 2][Math.floor(loop() * 4)]),
+      scroll: () => S.scroll(loop() < 0.1 ? 99 : Math.floor((loop() - 0.15) * 50)),
       arrow: () => {
         const a = S.arrow(), t = S.tray();
-        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, 0]]);
+        return compose(t.w, a.h + t.h - 2, [[t, 0, a.h - 2], [a, 1, bob]]);
       },
     };
     const spr = icons[iconName]();
     const slot = { x: 3, y: 1, w: 18, h: 18 };
-    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2), slot.y + Math.floor((slot.h - spr.h) / 2));
+    const dig = Math.round(1.4 * Math.max(0, sway(2)));
+    const [right, down] = {
+      leaf: [bob, -Math.abs(bob)], roast: [0, sway(2) > 0.6 ? -1 : 0], shovel: [0, dig], puzzle: [Math.max(0, bob), 0],
+      question: [0, bob], hammer: [0, sway(2) > 0.6 ? 1 : 0],
+    }[iconName] || [0, 0];
+    draw(c, spr, slot.x + Math.floor((slot.w - spr.w) / 2) + right, slot.y + Math.floor((slot.h - spr.h) / 2) + down);
+    if (iconName === 'shovel') crumbs(c, 12, 16, [[3, -6, 6, C.d8], [4, 6, 8, C.d7], [4, 3, 5, C.d8], [14, 5, 7, C.d8], [15, -7, 6, C.d7]], inner);
 
     frame(c, W, H, 3, C.ink, null);
-    document.getElementById('art').prepend(scaled(art, SCALE));
-    ready();
-  }).catch((e) => console.error(e.message));
+  }, 24)).catch((e) => console.error(e.message));
 </script>
 </body>
 </html>

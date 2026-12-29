@@ -127,6 +127,12 @@
       Math.round(parseInt(hex.slice(1 + i, 3 + i), 16) * f))).toString(16).padStart(2, '0')).join('');
   }
 
+  /** Mixes two hex colours: 0 gives `a`, 1 gives `b`. */
+  function mix(a, b, t) {
+    return '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t)
+      .toString(16).padStart(2, '0')).join('');
+  }
+
   // ------------------------------------------------------------- dithering
   const BAYER4 = [
     [0, 8, 2, 10],
@@ -223,11 +229,12 @@
     return bevel(w, rows.length, (x, y) => rows[y][x] === '#', col);
   }
 
+  /** Draws a sprite. `lean` moves its top `rows` rows that many pixels to the right, like leaves in the wind. */
   function draw(ctx, spr, x, y, opts = {}) {
     for (let j = 0; j < spr.h; j++) {
       for (let i = 0; i < spr.w; i++) {
         const c = spr.data[j][opts.flip ? spr.w - 1 - i : i];
-        if (c) px(ctx, x + i, y + j, opts.tint || c);
+        if (c) px(ctx, x + i + (j < opts.rows ? opts.lean : 0), y + j, opts.tint || c);
       }
     }
   }
@@ -512,11 +519,13 @@
     paint: (x, y) => (kind === 'dirt' && y < 3 ? turf(x, y) : shade(soil(kind, x + 3, y + 5), x === 0 || y === 0 ? 1.18 : x === n - 1 || y === n - 1 ? 0.8 : 1)),
   });
 
-  /** A clock, for waiting. */
-  S.clock = () => bevel(12, 12, (x, y) => Math.hypot(x - 5.5, y - 5.5) <= 6, {
+  /** A clock, for waiting. `past` is how far (0..1) the long hand is on its way round. */
+  S.clock = (past = 0) => bevel(12, 12, (x, y) => Math.hypot(x - 5.5, y - 5.5) <= 6, {
     fill: C.cream, light: C.goldLight, dark: C.goldDark, outline: C.ink,
     paint: (x, y, col) => {
-      if ((x === 5 && y >= 2 && y <= 5) || (y === 5 && x >= 5 && x <= 8)) return C.ink;
+      const turned = Math.floor(past * 12) * Math.PI / 6;
+      const long = [0, 1, 2, 3].some((r) => x === 5 + Math.round(r * Math.sin(turned)) && y === 5 - Math.round(r * Math.cos(turned)));
+      if (long || (y === 5 && x >= 5 && x <= 8)) return C.ink;
       return col === C.cream && [[5, 1], [10, 5], [5, 10], [1, 5]].some(([a, b]) => a === x && b === y) ? C.creamDark : null;
     },
   });
@@ -551,8 +560,8 @@
     '...o...',
   ], { ...LEAFY, r: '#a8324f', h: '#d2607c', b: '#8f2440', d: '#651730' });
 
-  /** A flame. */
-  S.fire = () => sprite([
+  /** A flame, licking up in four steps. */
+  const FIRE = [[
     '.....a.....',
     '....aba....',
     '.a..abba...',
@@ -564,7 +573,44 @@
     '.bcdwwwwdcb',
     '..bcdwwdcb.',
     '...bccccb..',
-  ], { a: C.emberDark, b: C.ember, c: C.flame, d: C.flameHot, w: C.flameCore });
+  ], [
+    '...........',
+    '.....aa....',
+    '....abba...',
+    '.a..abcba..',
+    'abaaabccba.',
+    'abbbccdccba',
+    'abccddddcba',
+    'abcddwwwdcb',
+    '.bcdwwwwdcb',
+    '..bcddwdcb.',
+    '...bccccb..',
+  ], [
+    '....a......',
+    '....ba.....',
+    '....bba..a.',
+    '.a.abcbaaba',
+    'abaabccbbba',
+    'abbbccdccba',
+    'abccddddcba',
+    'abcddwwddcb',
+    '.bcdwwwwdcb',
+    '..bcdwwdcb.',
+    '...bccccb..',
+  ], [
+    '...........',
+    '.a...a.....',
+    'aba.aba....',
+    'abb.abba...',
+    'abbaabcba..',
+    '.abbccdccb.',
+    'abccddddcba',
+    'abcdwwwddcb',
+    '.bcdwwwwdcb',
+    '..bcdwddcb.',
+    '...bccccb..',
+  ]];
+  S.fire = () => sprite(FIRE[Math.floor(clock.at / 3) % 4], { a: C.emberDark, b: C.ember, c: C.flame, d: C.flameHot, w: C.flameCore });
 
   // -------------------------------------------------------------- ground
   /** Fixed noise for a spot on the grid, 0..1. */
@@ -588,36 +634,48 @@
     return n < 0.5 ? cols[0] : n < 0.74 ? cols[1] : n < 0.92 ? cols[2] : cols[3];
   }
 
-  /** Turf: y counts down from the top of the grass, three rows deep. */
-  function turf(x, y) {
-    if (y <= 0) return noise(x, 1, 5) < 0.35 ? C.leafPale : C.leafLight;
-    if (y === 1) return noise(x, 2, 5) < 0.4 ? C.leafLight : C.leaf;
+  /** Turf: y counts down from the top of the grass, three rows deep. `windy` blades light up in a breeze. */
+  function turf(x, y, windy = false) {
+    if (y <= 0) return noise(x, 1, 5) < (windy ? 0.7 : 0.35) ? C.leafPale : C.leafLight;
+    if (y === 1) return noise(x, 2, 5) < (windy ? 0.75 : 0.4) ? C.leafLight : C.leaf;
     return noise(x, 3, 5) < 0.55 ? C.leafDark : soil('dirt', x, y);
   }
 
   /**
    * Steam above a pit, as tall as `h`, rising from (x, y): 'wisps' while it
-   * cooks, a 'column' when it is ready, 'smoke' once it burns.
+   * cooks, a 'column' when it is ready, 'smoke' once it burns, and a 'whiff'
+   * now and then above food that is out in the open. `lag` (up to 0.15) lets
+   * wisps next to each other rise at their own pace.
    */
-  function steam(ctx, x, y, h, kind, inside = () => true) {
+  function steam(ctx, x, y, h, kind, inside = () => true, lag = 0) {
     const put = (X, Y, col) => { if (inside(X, Y)) px(ctx, X, Y, col); };
-    if (kind === 'wisps') {
-      [[-3, 0.1, 0.42], [2, 0.38, 0.8], [-1, 0.66, 1]].forEach(([dx, from, to], i) => {
-        for (let j = Math.round(h * from); j < h * to; j++) {
-          const sway = Math.round(Math.sin(j * 0.75 + i * 2) * 1.2);
-          put(x + dx + sway, y - j, j > h * 0.7 ? C.steamDark : C.steamDim);
+    if (kind === 'wisps' || kind === 'whiff') {
+      // They curl up into the air. One that is gone at the top starts again below, out of sight.
+      // A whiff comes and goes: there is nothing to see of it on the first frame.
+      const way = 1.4, t = loop() + lag * Math.sin(2 * Math.PI * loop()), up = t * way, moved = kind === 'whiff' ? [t * 2.1 - 1.05] : [up, up - way];
+      [[-3, 0.1, 0.42], [2, 0.38, 0.8], [-1, 0.66, 1]].forEach(([dx, from, to], i) => moved.forEach((by) => {
+        for (let j = Math.max(0, Math.round(h * (from + by))); j < Math.min(1, to + by) * h; j++) {
+          const curl = Math.round(Math.sin(j * 0.75 + i * 2 - 2 * Math.PI * t) * 1.2);
+          put(x + dx + curl, y - j, j > h * 0.7 ? C.steamDark : C.steamDim);
         }
-      });
+      }));
       return;
     }
     const cols = kind === 'smoke' ? [C.smokeLight, C.smoke, C.ink] : [C.white, C.steam, C.steamDim];
-    // Puffs that grow and lean over as they rise.
-    const puffs = [];
-    for (let j = 0, i = 0; j < h; i++) {
+    // Puffs that grow and lean over as they rise. Three times per 24 frames each one takes over the place of the next.
+    const places = [];
+    for (let j = 0; j < h;) {
       const r = 1.6 + 2.6 * Math.min(1, j / h + 0.15);
-      puffs.push([x + 0.5 + Math.sin(i * 1.9) * (0.7 + j / h * 1.8) + j / h * 1.5, y - j, r]);
+      places.push([j, r]);
       j += r * 1.05;
     }
+    const part = clock.at / 8 % 1, last = places.length - 1;
+    const puffs = places.map(([j, r], i) => {
+      const [next, wide] = places[i + 1] || [j + r, r], up = j + (next - j) * part, t = up / h;
+      const drift = 1.4 * t * (sway(1, -up * 0.03) - sway(0, -up * 0.03)); // the whole column waves about
+      return [x + 0.5 + Math.sin((i + part) * 1.9) * (0.7 + t * 1.8) + t * 1.5 + drift, y - up, i === last ? r * (1 - part) : r + (wide - r) * part];
+    });
+    if (part) puffs.push([x + 0.5 + Math.sin((part - 1) * 1.9) * 0.7, y + 1 - part, places[0][1] * part]);
     const at = (X, Y) => puffs.some(([a, b, r]) => Math.hypot(X + 0.5 - a, Y + 0.5 - b) <= r);
     for (let Y = Math.floor(y - h - 5); Y <= y; Y++) for (let X = x - 9; X <= x + 11; X++) {
       if (!at(X, Y)) continue;
@@ -631,7 +689,7 @@
    * A cooking pit cut open, in a w×h window whose top left corner is (x, y).
    * `o`: ground (height of the sky), hole {x, w, h} within the window,
    * soil (what its walls and cover are), stones ('cold' | 'hot'), food (sprite),
-   * leaves, cover, steam.
+   * leaves, cover, steam. `foodDrop` and `leafDrop` say how far those two still are from their place.
    */
   function pit(ctx, x, y, w, h, o) {
     const g = o.ground, hole = o.hole, kind = o.soil || 'dirt', wall = o.wall ?? 3;
@@ -663,9 +721,9 @@
         const base = hot ? (gap ? (j < 2 ? C.flameHot : C.flame) : j === 0 ? C.emberLight : (i + j) % 3 ? C.emberDark : C.ember)
           : (gap ? C.s2 : j === 0 ? C.s6 : (i + j) % 3 ? C.s4 : C.s5);
         if (j === 0 && gap) continue;
-        px(ctx, x + hole.x + i, y + bottom - 4 + j, base);
+        px(ctx, x + hole.x + i, y + bottom - 4 + j, hot ? coal(base, x + i, j) : base);
       }
-      if (hot) glow(ctx, x + cx, y + bottom - 4, hole.w * 0.62, [C.emberDeep, C.emberDark], (X, Y) => X >= x + hole.x && X < x + hole.x + hole.w && Y >= y + g + (o.cover ? 5 : 1) && Y < y + bottom - 4);
+      if (hot) glow(ctx, x + cx, y + bottom - 4, hole.w * 0.62 + 0.7 * flicker(), [C.emberDeep, C.emberDark], (X, Y) => X >= x + hole.x && X < x + hole.x + hole.w && Y >= y + g + (o.cover ? 5 : 1) && Y < y + bottom - 4);
     }
     if (o.food) draw(ctx, o.food, x + Math.round(cx - o.food.w / 2), y + bottom - 3 - o.food.h + (o.foodDrop || 0));
     if (o.leaves) {
@@ -673,7 +731,8 @@
       for (let i = 0; i < hole.w; i++) for (let j = 0; j < 4; j++) {
         const sag = i < 2 || i > hole.w - 3 ? 1 : 0;
         const col = j === 3 ? ((i % 4 === 1) ? C.leafDark : null) : (i + j * 2) % 6 === 0 ? C.leafDark : j === 0 ? C.leafLight : (i - j) % 4 === 0 ? C.leafLight : C.leaf;
-        if (col) px(ctx, x + hole.x + i, y + top + j + sag, col);
+        const Y = y + top + j + sag + (o.leafDrop || 0);
+        if (col) px(ctx, x + hole.x + i, Y, col);
       }
     }
     if (o.cover) {
@@ -682,7 +741,7 @@
         px(ctx, x + X, y + g + j, j === 0 ? shade(col, 1.25) : j === 4 ? shade(col, 0.72) : col);
       }
     }
-    if (o.steam) steam(ctx, x + Math.round(cx), y + g - 1, o.steamHeight || g - 1, o.steam, inWin);
+    if (o.steam) steam(ctx, x + Math.round(cx), y + g - 1, o.steamHeight || g - 1, o.steam, inWin, o.steamLag);
   }
 
   // Four-pointed twinkle star, gold.
@@ -789,7 +848,7 @@
     '############....',
   ], { fill: C.leafLight, light: C.leafPale, dark: C.leafDark, outline: C.ink });
 
-  S.bubble = () => {
+  S.bubble = (typed = 3) => {
     const inside = (x, y) => {
       const X = x + 0.5, Y = y + 0.5;
       const inRect = (X >= 1 && X <= 14 && Y >= 0 && Y <= 9) && !(
@@ -797,7 +856,7 @@
       const tail = Y > 9 && Y <= 12 && X >= 3 && X <= 3 + (12 - Y) * 1.4 + 0.5;
       return inRect || tail;
     };
-    const dots = [[4, 4], [5, 4], [7, 4], [8, 4], [10, 4], [11, 4], [4, 5], [5, 5], [7, 5], [8, 5], [10, 5], [11, 5]];
+    const dots = [[4, 4], [5, 4], [4, 5], [5, 5], [7, 4], [8, 4], [7, 5], [8, 5], [10, 4], [11, 4], [10, 5], [11, 5]].slice(0, typed * 4);
     return bevel(15, 12, inside, {
       fill: C.cream, light: C.creamLight, dark: C.creamDark, outline: C.ink,
       paint: (x, y) => (dots.some(([a, b]) => a === x && b === y) ? C.d3 : null),
@@ -816,8 +875,8 @@
     return compose(head.w, head.h + handle.h - 1, [[handle, 5, head.h - 1], [head, 0, 0]]);
   };
 
-  /** A sheet of paper with a scribbled recipe. */
-  S.scroll = () => sprite([
+  /** A sheet of paper with a scribbled recipe. `written` is how many of its letters are there already. */
+  S.scroll = (written = 99) => sprite([
     '.oooooooooooo.',
     'oBbbbbbbbbbbbo',
     'obwwwwwwwwwwdo',
@@ -831,7 +890,79 @@
     'obwwwwwwwwwwdo',
     'oBddddddddddDo',
     '.oooooooooooo.',
-  ], { o: C.ink, B: C.creamDim, b: C.creamLight, w: C.cream, d: C.creamDark, D: C.creamDeep, k: C.creamDeep });
+  ].map((row) => [...row].map((ch) => (ch === 'k' && written-- <= 0 ? 'w' : ch)).join('')), { o: C.ink, B: C.creamDim, b: C.creamLight, w: C.cream, d: C.creamDark, D: C.creamDeep, k: C.creamDeep });
+
+  // ------------------------------------------------------------- movement
+  /** Where the loop is: frame `at` of `frames`. `show` sets it and everything that moves reads it. A PNG is frame 0. */
+  const clock = { at: 0, frames: 24 };
+
+  /** A sine wave from -1 to 1 that fits `times` whole periods into 24 frames. It is 0 on the first frame, unless it starts at `phase` (0..1). */
+  function sway(times = 1, phase = 0) {
+    return Math.sin(2 * Math.PI * (clock.at * times / 24 + phase));
+  }
+
+  /** How far (0..1) something is on its way that starts over `times` times per loop. It is `phase` on the first frame. */
+  function loop(times = 1, phase = 0) {
+    return ((clock.at * times / clock.frames + phase) % 1 + 1) % 1;
+  }
+
+  /** A flame that breathes: -1 low, 0 as on the PNG, 1 high. */
+  function flicker() {
+    return Math.round(0.9 * sway() + 0.9 * sway(3));
+  }
+
+  /** The colour of a glowing coal at (x, y): each one brightens and dims at its own time. `color` is what it is on the PNG. */
+  const HEAT = [C.emberDeep, C.emberDark, C.ember, C.flame, C.flameHot, C.flameCore];
+  function coal(color, x, y) {
+    const at = HEAT.indexOf(color), start = noise(x, y, 4), wild = at > 2 ? 0.75 : 0.45;
+    const now = at + Math.round(wild * (sway(1, start) - Math.sin(2 * Math.PI * start)));
+    return at < 0 ? color : HEAT[Math.max(1, Math.min(at > 2 ? 5 : 3, now))];
+  }
+
+  /** A shine that sweeps over a sprite once per loop, from the top left. `t` is how far it is. */
+  function glint(spr, t = loop(), color = '#ffffff', keep = C.ink) {
+    const at = Math.round(t * 2.2 * (spr.w + spr.h)) - 3;
+    return { w: spr.w, h: spr.h, data: spr.data.map((row, y) => row.map((c, x) => (
+      c && c !== keep && at > 0 && x + y >= at && x + y < at + 3 ? mix(c, color, x + y === at + 1 ? 0.6 : 0.3) : c))) };
+  }
+
+  /** Crumbs that fly up from (x, y), one per [start, speed, height, colour], and fall back to where they came from. */
+  function crumbs(ctx, x, y, list, mask = () => true) {
+    list.forEach(([start, speed, height, color]) => {
+      const t = (clock.at - start) / 9;
+      if (t <= 0 || t >= 1) return;
+      const X = Math.round(x + speed * t), Y = Math.round(y - 4 * height * t * (1 - t));
+      if (mask(X, Y)) px(ctx, X, Y, color);
+    });
+  }
+
+  /** Fireflies at dusk, one per [x, y, start]: each one lights up at its own time and wanders a little. */
+  function fireflies(ctx, list, mask = () => true) {
+    list.forEach(([x, y, start]) => {
+      const age = clock.at - start;
+      if (age < 0 || age > 13) return;
+      const X = x + Math.round(age / 5), Y = y - Math.round(Math.sin(age / 3) * 1.2);
+      if (mask(X, Y)) px(ctx, X, Y, age < 2 || age > 11 ? C.goldDark : age < 4 || age > 9 ? C.gold : C.goldLight);
+    });
+  }
+
+  /** Paints the art `scale` times as big into `into`, and lets the renderer ask for every other frame of the loop. */
+  function show(w, h, scale, paint, frames = 1, into = document.getElementById('art')) {
+    const big = canvas(w * scale, h * scale), out = big.getContext('2d');
+    out.imageSmoothingEnabled = false;
+    into.prepend(big);
+    global.FRAMES = frames;
+    global.renderFrame = (at) => {
+      clock.at = at;
+      clock.frames = frames;
+      const art = canvas(w, h);
+      paint(art.getContext('2d', { willReadFrequently: true }));
+      out.clearRect(0, 0, big.width, big.height);
+      out.drawImage(art, 0, 0, big.width, big.height);
+    };
+    global.renderFrame(0);
+    ready();
+  }
 
   // ------------------------------------------------------------- scenery
   /** Blocky heightmap: steps of random width, flat across `flats` ([x0, x1, y]). */
@@ -956,7 +1087,8 @@
   }
 
   global.PX = {
-    C, rng, canvas, px, rect, scaled, shade, dither, vGradient, glow, sprite, bevel, mask, draw, compose,
-    outline, shaded, texture, textures, S, soil, turf, steam, pit, heights, grain, frame, icon, ready, param,
+    C, rng, canvas, px, rect, scaled, shade, mix, dither, vGradient, glow, sprite, bevel, mask, draw, compose,
+    outline, shaded, texture, textures, S, soil, turf, steam, pit, heights, grain, frame, icon, sparks,
+    clock, sway, loop, flicker, coal, glint, crumbs, fireflies, show, ready, param,
   };
 })(window);

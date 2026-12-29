@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/banner.png" alt="Buried Delight" width="100%">
+<img src="branding/banner.gif" alt="Buried Delight" width="100%">
 
 [![CurseForge downloads](https://img.shields.io/curseforge/dt/1914248?style=for-the-badge&logo=curseforge&logoColor=white&label=CurseForge&labelColor=2d1b13&color=f16436)](https://www.curseforge.com/minecraft/mc-mods/buried-delight)
 [![Minecraft LTS: 1.20.1, 1.21.1 and 26.x](https://img.shields.io/badge/Minecraft%20LTS-1.20.1%20%7C%201.21.1%20%7C%2026.x-ee7429?style=for-the-badge&labelColor=2d1b13)](#supported-versions)
@@ -21,14 +21,14 @@
 </div>
 
 <a name="about"></a>
-<img src="branding/headers/about.png" alt="About" width="100%">
+<img src="branding/headers/about.gif" alt="About" width="100%">
 
 **Buried Delight** is an addon for [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) that takes the kitchen outside and puts it underground. **You cook by burying your food:** heat stones in a hole, lay leaves over the ingredients, cover them with earth, and dig dinner up when the steam says it's done.
 
 And **the ground is part of the recipe.** Bury the same chicken in mud instead of dirt and you get a different dish. Sand makes food quick to eat, moss makes it heal.
 
 <a name="features"></a>
-<img src="branding/headers/features.png" alt="Features" width="100%">
+<img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **🕳️ Cook in the ground:** no new machine and no menu. The kitchen is a hole you dig yourself, and you do everything with the items in your hand.
 - **🪨 The soil is the seasoning:** the four walls and the cover decide how the meal turns out. Mud, sand and moss each give the food a bonus of their own.
@@ -42,9 +42,9 @@ And **the ground is part of the recipe.** Bury the same chicken in mud instead o
 - **🌐 Multi-loader:** Fabric, Forge and NeoForge, on Minecraft 1.20.1, 1.21.1 and 26.x.
 
 <a name="how-to-cook"></a>
-<img src="branding/headers/how-to-cook.png" alt="How to cook" width="100%">
+<img src="branding/headers/how-to-cook.gif" alt="How to cook" width="100%">
 
-<img src="branding/how-to-cook.png" alt="Dig a hole, light the fire stones in it, add the food, wrap it in leaves, bury it, and dig it up when the steam is thick" width="100%">
+<img src="branding/how-to-cook.gif" alt="Dig a hole, light the fire stones in it, add the food, wrap it in leaves, bury it, and dig it up when the steam is thick" width="100%">
 
 1. **Dig a hole** one block deep, craft **Fire Stones** and put them at the bottom.
    <br><img src="branding/items/fire_stones.png" alt="" width="32" height="32"> Fire Stones: 3 Cobblestone (or Blackstone, or Cobbled Deepslate) in a T shape around 1 Coal or Charcoal.
@@ -55,12 +55,12 @@ And **the ground is part of the recipe.** Bury the same chicken in mud instead o
 6. **Wait for the steam,** then use a shovel on the pit, or just mine the cover.
 7. **Serve:** every use takes one portion out.
 
-<img src="branding/steam.png" alt="Thin wisps: still cooking. A thick column: ready. Black smoke: burnt" width="100%">
+<img src="branding/steam.gif" alt="Thin wisps: still cooking. A thick column: ready. Black smoke: burnt" width="100%">
 
 <a name="soils"></a>
-<img src="branding/headers/soils.png" alt="Soils" width="100%">
+<img src="branding/headers/soils.gif" alt="Soils" width="100%">
 
-<img src="branding/soils.png" alt="Dirt gives no bonus, mud gives one extra serving, sand makes food twice as fast to eat and moss clears a harmful effect" width="100%">
+<img src="branding/soils.gif" alt="Dirt gives no bonus, mud gives one extra serving, sand makes food twice as fast to eat and moss clears a harmful effect" width="100%">
 
 The four walls and the cover are five spots. **If at least three of them are the same soil, it seasons the food.**
 
@@ -74,7 +74,7 @@ The four walls and the cover are five spots. **If at least three of them are the
 You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul sand or soul soil. Food remembers its soil, and the tooltip shows it.
 
 <a name="dishes"></a>
-<img src="branding/headers/dishes.png" alt="Dishes" width="100%">
+<img src="branding/headers/dishes.gif" alt="Dishes" width="100%">
 
 | Dish | Ingredients | Bury in | Time | Servings | Hunger | Effect |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -92,7 +92,7 @@ You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul 
 Every dish can be buried in every soil and gets that soil's bonus. The ones in **bold** soil need it: in any other soil the same ingredients make the regular dish.
 
 <a name="installation"></a>
-<img src="branding/headers/installation.png" alt="Installation" width="100%">
+<img src="branding/headers/installation.gif" alt="Installation" width="100%">
 
 1. Install [Fabric](https://fabricmc.net/use/), [Forge](https://files.minecraftforge.net/) or [NeoForge](https://neoforged.net/) for one of the [supported versions](#supported-versions).
 2. Download [**Buried Delight**](https://www.curseforge.com/minecraft/mc-mods/buried-delight/files) for your loader and Minecraft version, **Farmer's Delight** for that loader (see the table below), and on Fabric also [**Fabric API**](https://www.curseforge.com/minecraft/mc-mods/fabric-api).
@@ -125,7 +125,7 @@ Farmer's Delight itself doesn't exist for every loader. Where it does, Buried De
 Without Farmer's Delight, vanilla items and effects fill in: an **Allium** counts as an onion and **Wheat** as rice and dough, Nourishment becomes Absorption, and Comfort becomes a short Regeneration. Install Farmer's Delight later and the real ones take over by themselves.
 
 <a name="compatibility"></a>
-<img src="branding/headers/compatibility.png" alt="Compatibility" width="100%">
+<img src="branding/headers/compatibility.gif" alt="Compatibility" width="100%">
 
 - **Other mods' food:** recipes accept the shared tags for raw meat, crops, mushrooms and dough, so ingredients from other mods work too.
 - **Leaves:** any leaves wrap a meal, modded ones included. Modpacks can add more to `#buried_delight:leaf_wraps`.
@@ -135,7 +135,7 @@ Without Farmer's Delight, vanilla items and effects fill in: an **Allium** count
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/buried-delight/issues).
 
 <a name="for-modpacks"></a>
-<img src="branding/headers/modpacks.png" alt="For modpacks" width="100%">
+<img src="branding/headers/modpacks.gif" alt="For modpacks" width="100%">
 
 Recipes and soils are datapack files. These examples are for **26.x**, the differences are below.
 
@@ -172,7 +172,7 @@ Name it with the language keys `soil.<namespace>.<name>` and `soil.<namespace>.<
 | Result | `{ "id": …, "count": … }` | `{ "id": …, "count": … }` | `{ "item": …, "count": … }` |
 
 <a name="faq"></a>
-<img src="branding/headers/faq.png" alt="FAQ" width="100%">
+<img src="branding/headers/faq.gif" alt="FAQ" width="100%">
 
 **Why won't my food cook?**
 Something is letting the heat out. All four sides of the hole have to be full, solid blocks. The pit says so when you use it.
@@ -193,7 +193,7 @@ Minecraft says that on Forge 1.21.1 and newer about every mod that adds its own 
 Yes. In multiplayer, install it on the server and on every client.
 
 <a name="building-from-source"></a>
-<img src="branding/headers/building.png" alt="Building from source" width="100%">
+<img src="branding/headers/building.gif" alt="Building from source" width="100%">
 
 Gradle has to run on Java 25.
 
@@ -231,10 +231,10 @@ cd buried-delight && ./gradlew build -Pmc=26.4
 Farmer's Delight isn't needed to compile: the mod looks up its items and effects by name when the game runs.
 
 <a name="support"></a>
-<img src="branding/headers/support.png" alt="Support" width="100%">
+<img src="branding/headers/support.gif" alt="Support" width="100%">
 
 Bugs, crashes and ideas go to the [issue tracker](https://github.com/ISenseHostility/buried-delight/issues). Please include your Minecraft version, mod loader and a log if something crashed.
 
 Buried Delight is © 2026 ISenseHostility and released under the [MIT License](LICENSE). Farmer's Delight is made by [vectorwing](https://github.com/vectorwing/FarmersDelight); this addon is not part of it.
 
-<img src="branding/footer.png" alt="Happy digging" width="100%">
+<img src="branding/footer.gif" alt="Happy digging" width="100%">
