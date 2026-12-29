@@ -1,24 +1,23 @@
-<img src="logo.png" alt="Buried Delight" width="520">
+<img src="logo.gif" alt="Buried Delight" width="520">
 
 # Branding
 
 The logo, banners, diagrams, section headers and badges for Buried Delight.
 They are all drawn in code, from the HTML pages in [`src/`](src), and rendered
-to PNG with Chromium, so they stay crisp and can be re-rendered when something
-changes.
+to GIF and PNG with Chromium, so they stay crisp and can be re-rendered when
+something changes.
 
 ## Assets
 
 | File | Size | Used for |
 | --- | --- | --- |
-| [`icon.png`](icon.png) | 512 × 512 | Project avatar on CurseForge |
-| [`icon.gif`](icon.gif) | 512 × 512 | The same icon, animated. Its first frame is `icon.png` |
-| [`logo.png`](logo.png) | 1089 × 300 | Icon and wordmark, transparent background |
-| [`banner.png`](banner.png) | 1600 × 512 | Hero banner at the top of the README and the CurseForge page |
-| [`how-to-cook.png`](how-to-cook.png) | 1600 × 432 | The six steps from an empty hole to dinner |
-| [`steam.png`](steam.png) | 1600 × 432 | What the steam above a pit means |
-| [`soils.png`](soils.png) | 1600 × 400 | The four soils, their bonus and a dish for each |
-| [`footer.png`](footer.png) | 1600 × 208 | Closing banner |
+| [`icon.gif`](icon.gif) | 512 × 512 | Project avatar on CurseForge |
+| [`logo.gif`](logo.gif) | 1089 × 300 | Icon and wordmark, transparent background |
+| [`banner.gif`](banner.gif) | 1600 × 512 | Hero banner at the top of the README and the CurseForge page |
+| [`how-to-cook.gif`](how-to-cook.gif) | 1600 × 432 | The six steps from an empty hole to dinner |
+| [`steam.gif`](steam.gif) | 1600 × 432 | What the steam above a pit means |
+| [`soils.gif`](soils.gif) | 1600 × 400 | The four soils, their bonus and a dish for each |
+| [`footer.gif`](footer.gif) | 1600 × 208 | Closing banner |
 | [`headers/`](headers) | 1600 × 160 | Section headers |
 | [`badges/`](badges) | 80 px high | Download, loader, version and dependency badges. Show them at `height="40"` |
 | [`items/`](items) | 64 × 64 | Every item texture at 4×, for the tables in the README and on the CurseForge page. Show them at 32 px |
@@ -29,6 +28,10 @@ The full-width images share the same width, so they line up when shown at 100%.
 The badges are rendered at twice their display size so they stay sharp on
 high-density screens.
 
+Every GIF has a PNG of the same name next to it: its first frame, for places
+that don't show GIFs. Don't delete those, because older versions of the
+CurseForge page load them.
+
 ## Where they're used
 
 - [`README.md`](../README.md) uses relative paths.
@@ -37,7 +40,7 @@ high-density screens.
   `https://raw.githubusercontent.com/ISenseHostility/buried-delight/HEAD/branding/…`
   (`HEAD` is the repository's default branch), so they only show up once this
   folder is on the default branch.
-- The READMEs of the `1.21.1` and `1.20.1` branches load the banner the same way.
+- The READMEs of the `1.21.1` and `1.20.1` branches load the banner the same way, as a PNG.
 
 ## Rendering
 
@@ -54,7 +57,7 @@ npm run render
 ```
 
 To render only some of it, pass a part of the file name: `npm run render -- headers/`.
-`npm run render -- sprites` makes a preview sheet of every sprite, in `build/`.
+`npm run render -- .gif` renders only what moves, and `npm run render -- sprites` makes a preview sheet of every sprite, in `build/`.
 
 [`render.js`](render.js) lists every output: to add a section header, add a line
 to its `headers` list and run the render again. The diagrams and item icons read
@@ -63,7 +66,7 @@ when a texture changes.
 
 | Source | What it draws |
 | --- | --- |
-| [`src/lib/pixel.js`](src/lib/pixel.js) | Palette, sprites, soils, steam and the cut-open cooking pit, and helpers for dithered gradients, glows and lit shapes. The 32 × 32 mod icon is `PX.icon()` |
+| [`src/lib/pixel.js`](src/lib/pixel.js) | Palette, sprites, soils, steam and the cut-open cooking pit, and helpers for movement, dithered gradients, glows and lit shapes. The 32 × 32 mod icon is `PX.icon()` |
 | [`src/lib/base.css`](src/lib/base.css) | Fonts, the wordmark styles and chips |
 | [`src/icon.html`](src/icon.html) | The mod icon, `?scale=` sets the size |
 | [`src/logo.html`](src/logo.html) | Icon and wordmark |
@@ -74,6 +77,19 @@ when a texture changes.
 | [`src/item.html`](src/item.html) | One item texture (`?texture=…`) or block of soil (`?soil=…`), scaled up |
 | [`src/footer.html`](src/footer.html) | The footer |
 | [`src/sprites.html`](src/sprites.html) | A preview sheet of every sprite (not published) |
+
+## Movement
+
+A page that moves hands its drawing to `show` in [`pixel.js`](src/lib/pixel.js),
+which draws one frame at a time. `clock` holds the current frame, and everything
+that moves reads it, mostly through `sway`, `loop` and `flicker`. A frame takes
+80 ms.
+
+- The first frame has to be the picture without any movement, because it's also
+  the PNG.
+- Use a multiple of 24 frames, so that everything is back in its place at the end
+  of the loop.
+- To add movement to a page, list it with `moving` in [`render.js`](render.js).
 
 ## Palette
 

@@ -19,18 +19,17 @@
 <body>
 <div id="art"><div class="layer" id="labels"></div></div>
 <script>
-  const { C, canvas, px, vGradient, draw, S, pit, frame, grain, scaled, outline, textures, ready } = PX;
+  const { C, px, vGradient, draw, S, pit, frame, grain, outline, textures, clock, sway, loop, glint, sparks, show } = PX;
   const SCALE = 8, W = 200, H = 54, CARD = 56, GAP = 8, X0 = 8, Y0 = 4, CH = 35;
   const hole = { x: 12, w: 14, h: 13 };
   const CARDS = [
-    { title: 'Thin wisps', detail: 'Still cooking', steam: 'wisps', shows: () => S.clock() },
-    { title: 'A thick column', detail: 'Ready, dig it up!', steam: 'column', shows: (tex) => outline(tex['item/pit_roast']) },
+    { title: 'Thin wisps', detail: 'Still cooking', steam: 'wisps', shows: () => S.clock(loop()) },
+    { title: 'A thick column', detail: 'Ready, dig it up!', steam: 'column', shows: (tex) => glint(outline(tex['item/pit_roast'])), hops: true },
     { title: 'Black smoke', detail: 'Five minutes too late', steam: 'smoke', shows: (tex) => outline(tex['item/charred_leftovers']) },
   ];
 
   textures(['item/pit_roast', 'item/charred_leftovers']).then((tex) => {
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
+  show(W, H, SCALE, (c) => {
   vGradient(c, 0, 0, W, H, [C.d4, C.d3, C.d3, C.d2]);
   const inside = frame(c, W, H, 4, C.ink, null);
   grain(c, 1, 1, W - 2, H - 2, 21, 0.04, [C.d2, C.d5], inside);
@@ -46,9 +45,15 @@
     const x0 = X0 + i * (CARD + GAP);
     pit(c, x0 + 1, Y0 + 1, CARD - 2, CH - 2, { ground: 18, hole, stones: 'hot', leaves: true, cover: true, steam: card.steam, steamHeight: 15 });
     const shown = card.shows(tex);
-    draw(c, shown, x0 + 41 - Math.round(shown.w / 2), Y0 + 26 - Math.round(shown.h / 2));
+    draw(c, shown, x0 + 41 - Math.round(shown.w / 2), Y0 + 26 - Math.round(shown.h / 2) - (card.hops && sway() > 0.6 ? 1 : 0));
+    if (card.steam === 'smoke') sparks(c, [[x0 + 38, Y0 + 24, 3], [x0 + 43, Y0 + 23, 14], [x0 + 40, Y0 + 24, 26], [x0 + 45, Y0 + 24, 35]], clock.at, () => true);
     edge(x0);
+  });
+  frame(c, W, H, 4, C.ink, null);
+  }, 48);
 
+  CARDS.forEach((card, i) => {
+    const x0 = X0 + i * (CARD + GAP);
     const label = document.createElement('div');
     label.className = 'step';
     label.style.left = ((x0 + CARD / 2) * SCALE - 240) + 'px';
@@ -56,10 +61,6 @@
     label.innerHTML = `<b>${card.title}</b><span>${card.detail}</span>`;
     document.getElementById('labels').appendChild(label);
   });
-
-  frame(c, W, H, 4, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
   }).catch((e) => console.error(e.message));
 </script>
 </body>

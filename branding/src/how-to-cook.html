@@ -23,20 +23,23 @@
 <body>
 <div id="art"><div class="layer" id="labels"></div></div>
 <script>
-  const { C, canvas, px, vGradient, draw, bevel, S, pit, frame, grain, scaled, ready } = PX;
+  const { C, px, vGradient, draw, bevel, S, pit, frame, grain, sway, crumbs, sparks, clock, show } = PX;
   const SCALE = 8, W = 200, H = 54, CARD = 26, GAP = 6, X0 = 7, Y0 = 4, CH = 34;
   const hole = { x: 5, w: 14, h: 14 }, food = S.roast();
+  const dig = () => Math.round(1.4 * Math.max(0, sway(2)));
+  // Food and leaves are lifted out of the pit and dropped back in, once per loop.
+  const lifted = (high) => -Math.round(high * Math.max(0, sway(0.5)) ** 2);
+  const dirt = [[3, -7, 9, C.d8], [4, -9, 6, C.d7], [16, -8, 8, C.d8], [27, -7, 9, C.d7], [28, -10, 6, C.d8], [38, -8, 8, C.d8]];
   const STEPS = [
-    { title: 'Dig a hole', detail: 'One block deep', pit: {}, extra: [S.shovel(), 14, 3] },
-    { title: 'Light stones', detail: 'Flint and steel', pit: { stones: 'hot' }, extra: [S.fire(), 7, 9] },
-    { title: 'Add food', detail: 'One by one', pit: { stones: 'hot', food } },
-    { title: 'Wrap it', detail: 'Any leaves', pit: { stones: 'hot', food, leaves: true, foodHeight: 8 } },
+    { title: 'Dig a hole', detail: 'One block deep', pit: {}, extra: () => [S.shovel(), 14, 3 + dig()] },
+    { title: 'Light stones', detail: 'Flint and steel', pit: { stones: 'hot' }, extra: () => [S.fire(), 7, 9] },
+    { title: 'Add food', detail: 'One by one', pit: { stones: 'hot', food }, moves: () => ({ foodDrop: lifted(7) }) },
+    { title: 'Wrap it', detail: 'Any leaves', pit: { stones: 'hot', food, leaves: true, foodHeight: 8 }, moves: () => ({ leafDrop: lifted(4) }) },
     { title: 'Bury it', detail: 'Any soil', pit: { stones: 'hot', leaves: true, cover: true, steam: 'wisps' } },
     { title: 'Dig it up', detail: 'At thick steam', pit: { stones: 'hot', leaves: true, cover: true, steam: 'column' } },
   ];
 
-  const art = canvas(W, H);
-  const c = art.getContext('2d');
+  show(W, H, SCALE, (c) => {
   vGradient(c, 0, 0, W, H, [C.d4, C.d3, C.d3, C.d2]);
   const inside = frame(c, W, H, 4, C.ink, null);
   grain(c, 1, 1, W - 2, H - 2, 21, 0.04, [C.d2, C.d5], inside);
@@ -50,8 +53,13 @@
 
   STEPS.forEach((card, i) => {
     const x0 = X0 + i * (CARD + GAP);
-    pit(c, x0 + 1, Y0 + 1, CARD - 2, CH - 2, { ground: 14, hole, ...card.pit });
-    if (card.extra) draw(c, card.extra[0], x0 + 1 + card.extra[1], Y0 + 1 + card.extra[2]);
+    pit(c, x0 + 1, Y0 + 1, CARD - 2, CH - 2, { ground: 14, hole, ...card.pit, ...card.moves?.() });
+    if (card.extra) {
+      const [spr, x, y] = card.extra();
+      draw(c, spr, x0 + 1 + x, Y0 + 1 + y);
+    }
+    if (i === 0) crumbs(c, x0 + 15, Y0 + 15, dirt);
+    if (i === 1) sparks(c, [[x0 + 11, 17, 4], [x0 + 15, 16, 15], [x0 + 12, 15, 24], [x0 + 14, 17, 33]], clock.at, (x, y) => y > Y0 + 1);
     edge(x0);
 
     // Step number on an ember tile in the corner.
@@ -61,7 +69,12 @@
       const arrow = S.next();
       draw(c, arrow, x0 + CARD - 2, Y0 + 20);
     }
+  });
+  frame(c, W, H, 4, C.ink, null);
+  }, 48);
 
+  STEPS.forEach((card, i) => {
+    const x0 = X0 + i * (CARD + GAP);
     const label = document.createElement('div');
     label.className = 'step';
     label.style.left = ((x0 + CARD / 2) * SCALE - 128) + 'px';
@@ -76,10 +89,6 @@
     num.textContent = i + 1;
     document.getElementById('labels').appendChild(num);
   });
-
-  frame(c, W, H, 4, C.ink, null);
-  document.getElementById('art').prepend(scaled(art, SCALE));
-  ready();
 </script>
 </body>
 </html>

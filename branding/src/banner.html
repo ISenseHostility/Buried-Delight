@@ -32,25 +32,30 @@
   </div>
 </div>
 <script>
-  const { C, canvas, px, vGradient, glow, draw, outline, shade, dither, soil, turf, steam, S, frame, scaled, heights, rng, textures, ready } = PX;
+  const { C, px, vGradient, glow, draw, outline, shade, soil, turf, steam, S, frame, heights, rng, textures, clock, sway, loop, flicker, coal, glint, sparks, fireflies, show } = PX;
   const W = 200, H = 64, SCALE = 8;
 
-  textures(['item/pit_roast', 'item/beggars_chicken', 'item/sand_baked_bread', 'item/moss_smoked_salmon']).then((tex) => {
-    const art = canvas(W, H);
-    const c = art.getContext('2d');
+  textures(['item/pit_roast', 'item/beggars_chicken', 'item/sand_baked_bread', 'item/moss_smoked_salmon']).then((tex) => show(W, H, SCALE, (c) => {
     const inside = frame(c, W, H, 4, C.ink, null);
     const inner = (x, y) => inside(x, y) && x > 0 && y > 0 && x < W - 1 && y < H - 1;
 
     // Dusk over a valley. On the right the hill rises, and the title sits inside it.
     vGradient(c, 0, 0, W, 34, [C.sky0, C.sky0, C.sky1, C.sky2, C.sky3, C.sky4, C.sky5]);
-    const rand = rng(12);
-    for (let k = 0; k < 26; k++) px(c, 3 + Math.floor(rand() * 190), 2 + Math.floor(rand() * 9), rand() < 0.35 ? C.cream : C.steamDark);
+    const rand = rng(12), when = rng(77);
+    for (let k = 0; k < 26; k++) {
+      const x = 3 + Math.floor(rand() * 190), y = 2 + Math.floor(rand() * 9), bright = rand() < 0.35;
+      const twinkle = Math.abs(clock.at - 4 - when() * 40) < 3; // each star once per loop
+      px(c, x, y, bright !== twinkle ? C.cream : C.steamDark);
+    }
+    // A star falls once per loop.
+    const fell = clock.at - 27;
+    if (fell >= 0 && fell < 9) for (let k = 0; k < 4; k++) if (fell - k >= 0) px(c, 62 - (fell - k) * 2, 2 + fell - k, [C.white, C.cream, C.steamDim, C.steamDark][k]);
     const far = heights(W, 5, 24, 3, 1), near = heights(W, 14, 28, 2, 1);
     for (let x = 1; x < W - 1; x++) for (let y = 1; y < 34; y++) {
       if (y >= near[x]) px(c, x, y, C.hillDark); else if (y >= far[x]) px(c, x, y, y === far[x] ? '#6d3a5c' : C.hill);
     }
     // The sun, halfway down behind the hills.
-    glow(c, 13, 25, 13, [C.sky4, C.sky5], (x, y) => inner(x, y) && y < far[x], 1);
+    glow(c, 13, 25, 13 + 0.7 * sway(0.5), [C.sky4, C.sky5], (x, y) => inner(x, y) && y < far[x], 1);
     for (let y = 17; y < 34; y++) for (let x = 5; x < 22; x++) if (y < far[x] && Math.hypot(x + 0.5 - 13, y + 0.5 - 25) < 5.5) px(c, x, y, C.goldLight);
 
     // Blocky terraces: a flat valley floor for the pit, then steps up to the hill.
@@ -75,7 +80,7 @@
     for (let x = 1; x < W - 1; x++) for (let y = top[x]; y < H - 1; y++) {
       if (!inner(x, y) || inHole(x, y)) continue;
       const depth = y - top[x], pocket = depth > 2 && pocketAt(x, y);
-      let col = depth < 3 ? turf(x, depth) : soil(pocket ? pocket.kind : 'dirt', x, y);
+      let col = depth < 3 ? turf(x, depth, Math.abs(x + 12 - loop() * (W + 30)) < 7) : soil(pocket ? pocket.kind : 'dirt', x, y);
       if (depth >= 3) {
         // Dark and calm behind the title, and lit by the stones round the pit.
         const lit = Math.max(0, 1 - Math.hypot(x + 0.5 - cx, (y - bottom + 3) * 1.05) / 34);
@@ -90,13 +95,14 @@
 
     // Inside the pit: glowing stones, dinner, leaves, and the soil put back on top.
     for (let x = hole.x; x < hole.x + hole.w; x++) for (let y = G; y < bottom; y++) px(c, x, y, C.d1);
-    glow(c, cx, bottom - 5, 14, [C.emberDeep, C.emberDark, C.ember], inHole, 0.9);
+    glow(c, cx, bottom - 5, 14 + 0.8 * flicker(), [C.emberDeep, C.emberDark, C.ember], inHole, 0.9);
     for (let x = hole.x; x < hole.x + hole.w; x++) for (let j = 0; j < 5; j++) {
       const i = x - hole.x, gap = (i + (j < 2 ? 0 : 3)) % 6 === 5;
       if (j === 0 && gap) continue;
-      px(c, x, bottom - 5 + j, gap ? (j < 3 ? C.flameHot : C.flame) : j === 0 || (j === 2 && !((i + 1) % 6 === 5)) ? C.emberLight : (i + j) % 3 ? C.emberDark : C.ember);
+      px(c, x, bottom - 5 + j, coal(gap ? (j < 3 ? C.flameHot : C.flame) : j === 0 || (j === 2 && !((i + 1) % 6 === 5)) ? C.emberLight : (i + j) % 3 ? C.emberDark : C.ember, x, j));
     }
-    draw(c, outline(tex['item/pit_roast']), Math.round(cx) - 9, bottom - 5 - 14);
+    sparks(c, [[23, 46, 3], [38, 47, 9], [22, 46, 17], [39, 46, 25], [24, 47, 32]], clock.at, inHole);
+    draw(c, outline(tex['item/pit_roast']), Math.round(cx) - 9, bottom - 5 - 14 - (sway() > 0.6 ? 1 : 0));
     for (let x = hole.x; x < hole.x + hole.w; x++) {
       const i = x - hole.x, sag = Math.round(Math.pow(Math.abs(i + 0.5 - hole.w / 2) / (hole.w / 2), 3) * 5);
       for (let j = 0; j < 4; j++) {
@@ -110,29 +116,30 @@
     for (let x = hole.x; x < hole.x + hole.w; x++) px(c, x, bottom, C.ink);
 
     // Dishes in their pockets.
-    pockets.forEach((p) => { const d = outline(tex[p.dish]); draw(c, d, p.x - 9, p.y - 9); });
+    pockets.forEach((p, i) => { const d = outline(tex[p.dish]); draw(c, glint(d, Math.max(0, Math.min(1, loop() * 3 - i * 0.9)), C.cream), p.x - 9, p.y - 9); });
 
     // Dinner is ready.
     steam(c, Math.round(cx), G - 1, 23, 'column', (x, y) => inner(x, y) && y < top[x]);
 
     // The digger's shovel, and vegetables that will go in next.
     draw(c, S.shovel(), 47, G - 9);
-    draw(c, S.carrot(), 5, G - 5);
-    draw(c, S.beetroot(), 12, G - 5);
-    draw(c, S.carrot(), 55, G - 5, { flip: true });
+    const breeze = (at) => ({ rows: 3, lean: Math.abs(loop() - at) < 0.06 || Math.abs(loop() - at - 0.18) < 0.03 ? 1 : 0 });
+    draw(c, S.carrot(), 5, G - 5, breeze(0.12));
+    draw(c, S.beetroot(), 12, G - 5, breeze(0.16));
+    draw(c, S.carrot(), 55, G - 5, { flip: true, ...breeze(0.36) });
+    fireflies(c, [[51, 24, 2], [10, 20, 13], [43, 17, 21], [57, 19, 31]], (x, y) => inner(x, y) && y < top[x]);
 
-    // Things people buried and forgot.
+    // Things people buried and forgot, and two worms that found them.
     const bits = (rows, x0, y0, pal) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) px(c, x0 + i, y0 + j, pal[ch]); }));
     const bone = { b: '#a08c68', d: '#6d5a40' };
     bits(['bb....bb', 'bbbbbbbb', 'dd....dd'], 78, 58, bone);
-    bits(['.bbb.', 'bbbbb', 'bdbdb', 'bbbbb', '.b.b.'], 148, 55, bone);
-    bits(['.ww..', 'w..w.', '...ww'], 128, 57, { w: '#a35c5c' });
-    bits(['.ww.w', 'w..w.'], 5, 52, { w: '#c97a72' });
+    bits(['.bbb.', 'bbbbb', 'bebeb', 'bbbbb', '.b.b.'], 148, 55, { ...bone, e: [bone.d, C.emberDeep, C.emberDark, C.ember][Math.max(0, Math.round(3 * sway(0.5, 0.5)))] });
+    const crawl = sway() > 0.3;
+    bits(crawl ? ['..ww.', '.w..w', 'ww...'] : ['.ww..', 'w..w.', '...ww'], 128, 57, { w: '#a35c5c' });
+    bits(sway(1, 0.6) > 0.3 ? ['.w.ww', 'w.w..'] : ['.ww.w', 'w..w.'], 5, 52, { w: '#c97a72' });
 
     frame(c, W, H, 4, C.ink, null);
-    document.getElementById('art').prepend(scaled(art, SCALE));
-    ready();
-  }).catch((e) => console.error(e.message));
+  }, 48)).catch((e) => console.error(e.message));
 </script>
 </body>
 </html>
