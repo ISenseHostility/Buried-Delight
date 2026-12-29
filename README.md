@@ -2,6 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/ISenseHostility/buried-delight/HEAD/branding/banner.png" alt="Buried Delight" width="100%">
 
+[![Download on CurseForge](https://img.shields.io/badge/CurseForge-Download-f16436?style=for-the-badge&logo=curseforge&logoColor=white&labelColor=2d1b13)](https://www.curseforge.com/minecraft/mc-mods/buried-delight/files)
 [![Minecraft 1.20.1 LTS](https://img.shields.io/badge/Minecraft-1.20.1%20LTS-ee7429?style=for-the-badge&labelColor=2d1b13)](https://github.com/ISenseHostility/buried-delight#supported-versions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-f6c443?style=for-the-badge&labelColor=2d1b13)](LICENSE)
 
