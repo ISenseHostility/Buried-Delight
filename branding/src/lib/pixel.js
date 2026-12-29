@@ -425,8 +425,10 @@
    * The mod icon's picture, laid out on its 32×32 grid (outlined, so 34×34:
    * draw it at -1, -1): a roast on glowing stones, with a leaf over its shoulder.
    */
-  S.buriedRoast = () => {
+  S.buriedRoast = (lift = 0) => {
     const parts = [];
+    // The roast and the leaf on it can be lifted off the stones, as if it were breathing.
+    const up = (at) => (X, Y) => at(X, Y + lift);
     // Fire stones, with the glow showing between them.
     [[5.4, 26.6, 3.3], [11.6, 27.4, 3.5], [18.4, 27.5, 3.6], [25.2, 26.7, 3.4]].forEach(([x, y, r], i) =>
       parts.push({ mat: 'stone', group: 'stone' + i, z: 1, at: (X, Y) => dome(X, Y, x, y, r) }));
@@ -442,19 +444,19 @@
       const nx = (X - 15.6) / 8.6, ny = (Y - 15.4) / 6.4, d = nx * nx + ny * ny;
       return d > 1 ? null : { z: 6 + 5 * Math.sqrt(1 - d), nx, ny, nz: Math.sqrt(1 - d) };
     };
-    parts.push({ mat: 'roast', group: 'body', at: body });
-    parts.push({ mat: 'roast', group: 'leg', z: 9, at: (X, Y) => dome(X, Y, 20.8, 17.8, 4.1) });
-    parts.push({ mat: 'cream', group: 'bone', z: 8, at: rod(23.5, 16.2, 27.2, 13.2, 1.15) });
-    [[27.4, 11.9], [28.4, 13.6]].forEach(([x, y]) => parts.push({ mat: 'cream', group: 'bone', z: 8.4, at: (X, Y) => dome(X, Y, x, y, 1.45) }));
+    parts.push({ mat: 'roast', group: 'body', at: up(body) });
+    parts.push({ mat: 'roast', group: 'leg', z: 9, at: up((X, Y) => dome(X, Y, 20.8, 17.8, 4.1)) });
+    parts.push({ mat: 'cream', group: 'bone', z: 8, at: up(rod(23.5, 16.2, 27.2, 13.2, 1.15)) });
+    [[27.4, 11.9], [28.4, 13.6]].forEach(([x, y]) => parts.push({ mat: 'cream', group: 'bone', z: 8.4, at: up((X, Y) => dome(X, Y, x, y, 1.45)) }));
     // A leaf laid over the top left, half tucked in: this is about to be buried.
-    parts.push({ mat: 'leaf', group: 'wrap', z: 14, at: (X, Y) => {
+    parts.push({ mat: 'leaf', group: 'wrap', z: 14, at: up((X, Y) => {
       const u = (X - 10.2) * 0.8 + (Y - 11.8) * -0.6, v = (X - 10.2) * 0.6 + (Y - 11.8) * 0.8;
       const e = (u / 6.6) ** 2 + (v / (3.7 - 0.12 * u)) ** 2;
       if (e > 1) return null;
       const m = Math.hypot(u / 9, v / 4, 0.85);
       return { z: 1, nx: (u / 9 * 0.8 + v / 4 * 0.6) / m, ny: (u / 9 * -0.6 + v / 4 * 0.8) / m, nz: 0.85 / m, v };
-    }, paint: (x, y, k, ramp) => {
-      const u = (x + 0.5 - 10.2) * 0.8 - (y + 0.5 - 11.8) * 0.6, v = (x + 0.5 - 10.2) * 0.6 + (y + 0.5 - 11.8) * 0.8;
+    }), paint: (x, y, k, ramp) => {
+      const Y = y + lift + 0.5, u = (x + 0.5 - 10.2) * 0.8 - (Y - 11.8) * 0.6, v = (x + 0.5 - 10.2) * 0.6 + (Y - 11.8) * 0.8;
       if (Math.abs(v) < 0.55) return ramp.length - 2;
       return Math.round(u + Math.abs(v)) % 3 === 0 ? Math.min(ramp.length - 1, k + 1) : k;
     } });
@@ -880,8 +882,26 @@
     return inside;
   }
 
+  /** The icon moves in icon.gif: this many frames, then it starts over. The first frame is icon.png. */
+  const ICON_FRAMES = 24;
+
+  /** A sine wave from -1 to 1 that fits `times` whole periods into the icon's loop. It is 0 on the first frame. */
+  function wave(f, times = 1) {
+    return Math.sin(2 * Math.PI * f * times / ICON_FRAMES);
+  }
+
+  /** Sparks from the fire, one per [x, y, start]: each rises from (x, y) and burns out on the way. */
+  function sparks(ctx, list, f, mask) {
+    list.forEach(([x, y, start], i) => {
+      const age = f - start;
+      if (age < 0 || age > 11) return;
+      const X = x + Math.round(Math.sin(age * 0.6 + i * 2) * 1.2), Y = y - age;
+      if (mask(X, Y)) px(ctx, X, Y, age < 4 ? C.flameHot : age < 8 ? C.flame : C.ember);
+    });
+  }
+
   /** The 32×32 mod icon: a roast on glowing stones, buried under turf, on a bevelled tile of soil. */
-  function icon() {
+  function icon(f = 0) {
     const W = 32, H = 32;
     const sub = canvas(W, H);
     const c = sub.getContext('2d', { willReadFrequently: true });
@@ -895,19 +915,24 @@
       const lit = Math.max(0, 1 - Math.hypot(x - 15.5, (y - 25) * 1.05) / 21);
       px(c, x, y, shade(soil('dirt', x, y), 0.46 + lit * 0.72));
     }
-    glow(c, 15.5, 27, 19, ['#5a2413', C.emberDeep, '#8f3315', C.emberDark, C.ember, C.flame], (x, y) => inner(x, y) && y > 8, 0.8);
+    glow(c, 15.5, 27, 19 + Math.round(wave(f, 2)), ['#5a2413', C.emberDeep, '#8f3315', C.emberDark, C.ember, C.flame], (x, y) => inner(x, y) && y > 8, 0.8);
     for (let x = 1; x < W - 1; x++) {
       const hang = noise(x, 9, 2) < 0.42 ? 1 : 0;
       for (let y = 1; y < 6 + hang; y++) if (inner(x, y)) px(c, x, y, y < 3 ? turf(x, 0) : y < 5 ? turf(x, 1) : C.leafDark);
       if (inner(x, 6 + hang)) px(c, x, 6 + hang, C.d1);
     }
 
-    const art = S.buriedRoast();
+    sparks(c, [[3, 25, 2], [28, 24, 7], [2, 24, 12], [30, 25, 1], [29, 24, 12]], f, (x, y) => inner(x, y) && y > 7);
+    const art = S.buriedRoast(wave(f) > 0.6 ? 1 : 0);
     draw(c, art, -1, -1);
     // Embers between the stones, and in the cracks where they meet the leaf.
     [[1, 28], [1, 29], [2, 30], [8, 26], [8, 27], [8, 28], [8, 29], [9, 30], [15, 26], [15, 27], [15, 28], [15, 29], [14, 30], [16, 30],
       [22, 27], [22, 28], [22, 29], [21, 30], [29, 28], [29, 29], [28, 30], [5, 28], [12, 28], [19, 29], [25, 28], [26, 28]]
-      .forEach(([x, y]) => { if (inner(x, y)) px(c, x, y, [5, 12, 19, 25, 26].includes(x) ? C.ember : y < 28 ? C.flameHot : C.flame); });
+      .forEach(([x, y]) => {
+        const hot = [5, 12, 19, 25, 26].includes(x) ? 0 : y < 28 ? 2 : 1;
+        const flicker = Math.round(Math.sin(2 * Math.PI * f / 8 + x * 1.7 + y) - Math.sin(x * 1.7 + y)); // 0 on the first frame
+        if (inner(x, y)) px(c, x, y, [C.ember, C.flame, C.flameHot][Math.max(0, Math.min(2, hot + flicker))]);
+      });
 
     // Bevelled edge: lit along the top and left, in shadow along the bottom and right.
     frame(c, W, H, 3, C.ink, null);
