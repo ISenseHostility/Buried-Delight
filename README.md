@@ -38,6 +38,8 @@ And **the ground is part of the recipe.** Bury the same chicken in mud instead o
 - **⛏️ Honest pits:** dig too early and you get your ingredients back, but the stones go cold. Break a wall and the heat escapes until you fix it.
 - **💬 It tells you what's going on:** a short message above the hotbar says what the ingredients make, what's still missing and which soil you buried it in.
 - **📖 JEI support:** look up any dish in [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) to see its ingredients, cooking time and soil.
+- **🔴 Redstone:** a comparator behind one of the walls reads the pit, so a lamp or a bell can tell you when dinner is ready.
+- **🏆 Advancements:** seven of them, from your first Fire Stones to eating every dish.
 - **🧩 Made for modpacks:** dishes and soils are plain datapack files, so you can add your own.
 - **🌐 Multi-loader:** Fabric, Forge and NeoForge, on Minecraft 1.20.1, 1.21.1 and 26.x.
 
@@ -47,7 +49,7 @@ And **the ground is part of the recipe.** Bury the same chicken in mud instead o
 <img src="branding/how-to-cook.gif" alt="Dig a hole, light the fire stones in it, add the food, wrap it in leaves, bury it, and dig it up when the steam is thick" width="100%">
 
 1. **Dig a hole** one block deep, craft **Fire Stones** and put them at the bottom.
-   <br><img src="branding/items/fire_stones.png" alt="" width="32" height="32"> Fire Stones: 3 Cobblestone (or Blackstone, or Cobbled Deepslate) in a T shape around 1 Coal or Charcoal.
+   <br><img src="branding/items/fire_stones.png" alt="" width="32" height="32"> Fire Stones: 3 Cobblestone (or Blackstone, or Cobbled Deepslate) in a T shape around 1 Coal or Charcoal. The recipe book shows them once you pick up one of those stones.
 2. **Light them** with Flint and Steel or a Fire Charge.
 3. **Add the ingredients** one at a time. The message above the hotbar tells you when they make a dish. An empty hand takes the last one back out.
 4. **Wrap the food** in any leaves, a Big Dripleaf, a Lily Pad or a Cabbage Leaf from Farmer's Delight.
@@ -182,6 +184,9 @@ The message says so as you cover the pit, and the food keeps it in its tooltip. 
 
 **Can I leave a pit alone?**
 Yes, but not for too long. A pit only cooks while its chunk is loaded, and burns five minutes after it's ready.
+
+**Can redstone tell me when dinner is ready?**
+Yes. Put a comparator behind one of the four walls, with its two torches against that wall. It gives 1 to 7 while the food cooks, 8 as soon as it's ready and one more every minute, up to 12 in the last minute. Burnt food gives 15, an open pit gives 0.
 
 **Can I add it to an existing world?**
 Yes. It adds no world generation, so nothing you already have changes.
