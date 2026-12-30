@@ -193,7 +193,9 @@ def problems(lines):
         match = re.search(r"[\[/ ](INFO|WARN|ERROR|FATAL|DEBUG)\b", line)
         level = match.group(1) if match else level
         own = re.search(rf"{MOD}(?!_gametest)", re.sub(rf"tech\.jarno\.{MOD}\.(check|gametest)|\S*/\S*{MOD}\S*/\S*", "", line))
-        if level in ("WARN", "ERROR", "FATAL") and own and "[check]" not in line:
+        # Forge and NeoForge say which mods were updated since the world was saved, which is the whole point here
+        updated = re.fullmatch(rf"\s*{MOD} \(version \S+ -> \S+\)\s*", line)
+        if level in ("WARN", "ERROR", "FATAL") and own and not updated and "[check]" not in line:
             found.append(line)
     return found
 
