@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "id": "buried_delight:fire_stones"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.root.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.root.description"
+    },
+    "background": "minecraft:textures/block/coarse_dirt.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "fire_stones": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "buried_delight:fire_stones"
+          }
+        ]
+      }
+    }
+  }
+}

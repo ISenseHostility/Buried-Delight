@@ -1,0 +1,26 @@
+{
+  "parent": "buried_delight:first_dish",
+  "display": {
+    "icon": {
+      "id": "buried_delight:sand_baked_bread"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.sand_baked_bread.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.sand_baked_bread.description"
+    }
+  },
+  "criteria": {
+    "dish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "buried_delight:sand_baked_bread"
+          }
+        ]
+      }
+    }
+  }
+}

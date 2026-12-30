@@ -1,0 +1,26 @@
+{
+  "parent": "buried_delight:first_dish",
+  "display": {
+    "icon": {
+      "id": "buried_delight:beggars_chicken"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.beggars_chicken.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.beggars_chicken.description"
+    }
+  },
+  "criteria": {
+    "dish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "buried_delight:beggars_chicken"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "parent": "buried_delight:first_dish",
+  "display": {
+    "icon": {
+      "id": "buried_delight:moss_smoked_salmon"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.moss_smoked_salmon.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.moss_smoked_salmon.description"
+    }
+  },
+  "criteria": {
+    "dish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "buried_delight:moss_smoked_salmon"
+          }
+        ]
+      }
+    }
+  }
+}

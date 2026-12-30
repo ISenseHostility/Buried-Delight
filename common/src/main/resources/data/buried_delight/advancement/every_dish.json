@@ -1,0 +1,89 @@
+{
+  "parent": "buried_delight:first_dish",
+  "display": {
+    "icon": {
+      "id": "buried_delight:pit_roast"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.every_dish.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.every_dish.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "ember_roots": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:ember_roots"
+        }
+      }
+    },
+    "ash_bread": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:ash_bread"
+        }
+      }
+    },
+    "sand_baked_bread": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:sand_baked_bread"
+        }
+      }
+    },
+    "leaf_wrapped_salmon": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:leaf_wrapped_salmon"
+        }
+      }
+    },
+    "moss_smoked_salmon": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:moss_smoked_salmon"
+        }
+      }
+    },
+    "pit_chicken": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:pit_chicken"
+        }
+      }
+    },
+    "beggars_chicken": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:beggars_chicken"
+        }
+      }
+    },
+    "pulled_pork_parcel": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:pulled_pork_parcel"
+        }
+      }
+    },
+    "pit_roast": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:pit_roast"
+        }
+      }
+    }
+  }
+}
