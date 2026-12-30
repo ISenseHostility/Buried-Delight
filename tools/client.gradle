@@ -1,0 +1,33 @@
+// Sends the runs of tools/client_test.py to folders of their own, and lets the game join the server by itself:
+// ./gradlew -I <this> :<loader>:runServer (or runClient) -PtestRuns=<folder> -PtestServer=127.0.0.1:<port>
+// Program arguments have to be added here: with --args, Gradle would replace the ones the game needs.
+gradle.afterProject { p ->
+    if (!(p.name in ['fabric', 'forge', 'neoforge']) || !p.hasProperty('testRuns')) {
+        return
+    }
+    def runs = p.file(p.property('testRuns'))
+    def join = ['--quickPlayMultiplayer', p.property('testServer')]
+    if (p.extensions.findByName('loom')) {
+        p.loom.runs.client.runDir(p.projectDir.toPath().relativize(new File(runs, 'client').toPath()).toString())
+        p.loom.runs.server.runDir(p.projectDir.toPath().relativize(new File(runs, 'server').toPath()).toString())
+        p.loom.runs.client.programArgs(join)
+        p.loom.runs.server.programArgs('nogui')
+    } else if (p.extensions.findByName('neoForge') || p.extensions.findByName('legacyForge')) {
+        def extension = p.extensions.findByName('neoForge') ?: p.extensions.findByName('legacyForge')
+        extension.runs.client.gameDirectory = new File(runs, 'client')
+        extension.runs.server.gameDirectory = new File(runs, 'server')
+        join.each { extension.runs.client.programArgument(it) }
+    } else {
+        p.minecraft.runs.named('client') {
+            workingDir = new File(runs, 'client')
+            args(*join)
+        }
+        p.minecraft.runs.named('server') {
+            workingDir = new File(runs, 'server')
+        }
+        if (p.property('minecraft_version') == '1.21.1') {
+            // JEI has a build for this one, but the project doesn't use it. Forge 26.x has none.
+            p.dependencies.add('runtimeOnly', "mezz.jei:jei-1.21.1-forge:${p.property('jei_version')}")
+        }
+    }
+}
