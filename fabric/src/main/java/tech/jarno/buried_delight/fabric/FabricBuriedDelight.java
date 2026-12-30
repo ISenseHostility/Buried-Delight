@@ -18,7 +18,7 @@ public final class FabricBuriedDelight implements ModInitializer {
         for (ResourceKey<? extends Registry<?>> key : ModContent.registries()) {
             register(key);
         }
-        DynamicRegistries.registerSynced(Soil.REGISTRY, Soil.CODEC);
+        DynamicRegistries.registerSynced(Soil.REGISTRY, Soil.CODEC, Soil.NETWORK_CODEC);
         FuelRegistry.INSTANCE.add(ModContent.CHARRED_LEFTOVERS.get(), ModContent.CHARRED_LEFTOVERS_BURN_TIME);
         CompostingChanceRegistry.INSTANCE.add(ModContent.CHARRED_LEFTOVERS.get(), ModContent.CHARRED_LEFTOVERS_COMPOST_CHANCE);
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> !CookingPitBlock.digInsteadOfBreaking(level, pos, state, player));

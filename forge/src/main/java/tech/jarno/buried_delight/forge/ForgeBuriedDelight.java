@@ -28,7 +28,7 @@ public final class ForgeBuriedDelight {
     public ForgeBuriedDelight() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener((RegisterEvent event) -> ModContent.register(event.getRegistryKey(), (id, value) -> register(event, id, value)));
-        modBus.addListener((DataPackRegistryEvent.NewRegistry event) -> event.dataPackRegistry(Soil.REGISTRY, Soil.CODEC, Soil.CODEC));
+        modBus.addListener((DataPackRegistryEvent.NewRegistry event) -> event.dataPackRegistry(Soil.REGISTRY, Soil.CODEC, Soil.NETWORK_CODEC));
         modBus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() ->
                 ComposterBlock.COMPOSTABLES.put(ModContent.CHARRED_LEFTOVERS.get(), ModContent.CHARRED_LEFTOVERS_COMPOST_CHANCE)));
 

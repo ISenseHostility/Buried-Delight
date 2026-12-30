@@ -45,6 +45,8 @@ public class CookingPitBlockEntity extends BlockEntity {
     public static final int BURN_DELAY = 6000;
 
     private static final int WALL_CHECK_INTERVAL = 20;
+    /** While a dish is ready, the comparator signal goes up by one every minute. */
+    private static final int SIGNAL_INTERVAL = 1200;
     private static final ResourceLocation STEAM = new ResourceLocation(BuriedDelight.FARMERS_DELIGHT, "steam");
 
     private final List<ItemStack> ingredients = new ArrayList<>();
@@ -117,8 +119,12 @@ public class CookingPitBlockEntity extends BlockEntity {
         if (stage == PitStage.BURNT || !pit.checkHeat(level, pos)) {
             return;
         }
+        int signal = pit.signal();
         pit.progress++;
-        pit.setChanged();
+        level.blockEntityChanged(pos);
+        if (pit.signal() != signal) {
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        }
         if (stage == PitStage.COOKING && pit.progress >= pit.cookTime) {
             // Buckets, bottles and the like stay behind and come out when the pit is dug up.
             pit.ingredients.replaceAll(CookingPitBlockEntity::leftover);
@@ -186,6 +192,16 @@ public class CookingPitBlockEntity extends BlockEntity {
             this.holdsHeat = CookingPitBlock.hasWalls(level, pos);
         }
         return this.holdsHeat;
+    }
+
+    /** What a comparator reads: 1 to 7 while it cooks, 8 to 12 while it is ready, 15 once it is burnt. An open pit gives nothing. */
+    int signal() {
+        return switch (getBlockState().getValue(CookingPitBlock.STAGE)) {
+            case COOKING -> 1 + Math.min(6, (int) (7L * this.progress / Math.max(1, this.cookTime)));
+            case READY -> 8 + Math.min(4, this.progress / SIGNAL_INTERVAL);
+            case BURNT -> 15;
+            default -> 0;
+        };
     }
 
     // --- Digging up and serving ---

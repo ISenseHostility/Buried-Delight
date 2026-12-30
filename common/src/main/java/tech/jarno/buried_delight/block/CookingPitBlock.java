@@ -309,6 +309,19 @@ public class CookingPitBlock extends BaseEntityBlock {
         super.stepOn(level, pos, state, entity);
     }
 
+    // --- Redstone ---
+
+    @Override
+    public boolean hasAnalogOutputSignal(BlockState state) {
+        return true;
+    }
+
+    /** The walls have to be solid, so a comparator reads the pit through one of them. */
+    @Override
+    public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof CookingPitBlockEntity pit ? pit.signal() : 0;
+    }
+
     // --- Block entity ---
 
     @Override

@@ -37,12 +37,24 @@ public record Soil(HolderSet<Block> blocks, int extraServings, float eatTimeMult
     /** How many of the five slots (four walls and the cover) must match for a soil to take hold. */
     public static final int REQUIRED_SLOTS = 3;
 
-    public static final Codec<Soil> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("blocks").forGetter(Soil::blocks),
-            ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("extra_servings", 0).forGetter(Soil::extraServings),
-            ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("eat_time_multiplier", 1.0F).forGetter(Soil::eatTimeMultiplier),
-            Codec.BOOL.optionalFieldOf("clears_harmful_effect", false).forGetter(Soil::clearsHarmfulEffect)
-    ).apply(instance, Soil::new));
+    private static final Codec<HolderSet<Block>> BLOCKS_CODEC = RegistryCodecs.homogeneousList(Registries.BLOCK);
+
+    public static final Codec<Soil> CODEC = codec(BLOCKS_CODEC);
+
+    /**
+     * What players get when they join. They don't know any tags yet at that point, and a tag here would disconnect them, so
+     * this lists the blocks one by one.
+     */
+    public static final Codec<Soil> NETWORK_CODEC = codec(BLOCKS_CODEC.xmap(blocks -> blocks, blocks -> HolderSet.direct(blocks.stream().toList())));
+
+    private static Codec<Soil> codec(Codec<HolderSet<Block>> blocks) {
+        return RecordCodecBuilder.create(instance -> instance.group(
+                blocks.fieldOf("blocks").forGetter(Soil::blocks),
+                ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("extra_servings", 0).forGetter(Soil::extraServings),
+                ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("eat_time_multiplier", 1.0F).forGetter(Soil::eatTimeMultiplier),
+                Codec.BOOL.optionalFieldOf("clears_harmful_effect", false).forGetter(Soil::clearsHarmfulEffect)
+        ).apply(instance, Soil::new));
+    }
 
     /** Finds the soil that dominates a pit, if any does. Plain dirt has no entry, so it gives an empty result. */
     public static Optional<ResourceKey<Soil>> around(Level level, BlockPos pit, BlockState cover) {

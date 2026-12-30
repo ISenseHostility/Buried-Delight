@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,10 +33,12 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import tech.jarno.buried_delight.BuriedDelight;
 import tech.jarno.buried_delight.ModContent;
 import tech.jarno.buried_delight.block.CookingPitBlock;
@@ -56,6 +59,8 @@ public final class CookingPitTests {
     }
 
     public static final List<TestCase> TESTS = List.of(
+            new TestCase("a_comparator_reads_the_pit", 9000, CookingPitTests::aComparatorReadsThePit),
+            new TestCase("every_step_has_an_advancement", 100, CookingPitTests::everyStepHasAnAdvancement),
             new TestCase("dirt_cooks_a_plain_dish", 4000, CookingPitTests::dirtCooksAPlainDish),
             new TestCase("vanilla_ingredients_are_enough", 4000, CookingPitTests::vanillaIngredientsAreEnough),
             new TestCase("mud_makes_beggars_chicken_with_an_extra_serving", 4000, CookingPitTests::mudMakesBeggarsChickenWithAnExtraServing),
@@ -337,15 +342,20 @@ public final class CookingPitTests {
     /** Breaks the pit the way the server does when a player finishes mining. */
     @SuppressWarnings("removal")
     private static void mine(GameTestHelper helper) {
-        // Like GameTestHelper.makeMockServerPlayerInLevel, with a channel, which Forge needs.
-        ServerLevel level = helper.getLevel();
-        ServerPlayer miner = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "test-mock-player"));
-        Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
-        level.getServer().getPlayerList().placeNewPlayer(connection, miner);
+        ServerPlayer miner = placeMockPlayer(helper);
         miner.setGameMode(GameType.SURVIVAL);
         miner.gameMode.destroyBlock(helper.absolutePos(PIT));
         miner.discard();
+    }
+
+    private static ServerPlayer placeMockPlayer(GameTestHelper helper) {
+        // Like GameTestHelper.makeMockServerPlayerInLevel, with a channel, which Forge needs.
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = new ServerPlayer(level.getServer(), level, new GameProfile(UUID.randomUUID(), "test-mock-player"));
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player);
+        return player;
     }
 
     private static void destroyingABuriedPitDropsWhatIsReallyInside(GameTestHelper helper) {
@@ -374,6 +384,72 @@ public final class CookingPitTests {
             assertStage(helper, PitStage.READY);
             helper.succeed();
         });
+    }
+
+    // --- Redstone and advancements ---
+
+    private static void aComparatorReadsThePit(GameTestHelper helper) {
+        helper.setBlock(PIT.north(2).below(), Blocks.STONE);
+        helper.setBlock(PIT.north(2), Blocks.COMPARATOR.defaultBlockState().setValue(ComparatorBlock.FACING, Direction.SOUTH));
+        Player player = fillAndBury(helper, Blocks.DIRT, Blocks.DIRT, BREAD);
+        helper.runAfterDelay(10, () -> assertSignal(helper, 1));
+        helper.runAfterDelay(450 + 10, () -> assertSignal(helper, 4));
+        helper.runAfterDelay(900 - 10, () -> assertSignal(helper, 7));
+        helper.runAfterDelay(900 + 10, () -> assertSignal(helper, 8));
+        helper.runAfterDelay(900 + 1200 + 10, () -> assertSignal(helper, 9));
+        helper.runAfterDelay(900 + CookingPitBlockEntity.BURN_DELAY - 10, () -> assertSignal(helper, 12));
+        helper.runAfterDelay(900 + CookingPitBlockEntity.BURN_DELAY + 10, () -> {
+            assertSignal(helper, 15);
+            click(helper, player, Items.IRON_SHOVEL);
+        });
+        helper.runAfterDelay(900 + CookingPitBlockEntity.BURN_DELAY + 20, () -> {
+            assertSignal(helper, 0);
+            helper.succeed();
+        });
+    }
+
+    private static void assertSignal(GameTestHelper helper, int signal) {
+        assertValueEqual(helper, ((ComparatorBlockEntity) helper.getBlockEntity(PIT.north(2))).getOutputSignal(), signal, "comparator signal");
+    }
+
+    private static void everyStepHasAnAdvancement(GameTestHelper helper) {
+        ServerPlayer player = placeMockPlayer(helper);
+        player.setGameMode(GameType.SURVIVAL);
+        player.getInventory().clearContent();
+        helper.assertFalse(player.getRecipeBook().contains(BuriedDelight.id("fire_stones")), "Nobody knows Fire Stones from the start");
+        pickUp(player, Items.COBBLESTONE);
+        helper.assertTrue(player.getRecipeBook().contains(BuriedDelight.id("fire_stones")), "Cobblestone should unlock Fire Stones");
+        assertAdvancement(helper, player, "root", false);
+        pickUp(player, ModContent.FIRE_STONES.get());
+        assertAdvancement(helper, player, "root", true);
+        assertAdvancement(helper, player, "first_dish", false);
+        pickUp(player, ModContent.EMBER_ROOTS.get());
+        assertAdvancement(helper, player, "first_dish", true);
+        for (Item item : List.of(ModContent.BEGGARS_CHICKEN.get(), ModContent.SAND_BAKED_BREAD.get(), ModContent.MOSS_SMOKED_SALMON.get(),
+                ModContent.CHARRED_LEFTOVERS.get())) {
+            String name = BuiltInRegistries.ITEM.getKey(item).getPath();
+            assertAdvancement(helper, player, name, false);
+            pickUp(player, item);
+            assertAdvancement(helper, player, name, true);
+        }
+        ModContent.items().filter(item -> item != ModContent.FIRE_STONES.get() && item != ModContent.CHARRED_LEFTOVERS.get()).forEach(item -> {
+            assertAdvancement(helper, player, "every_dish", false);
+            new ItemStack(item).finishUsingItem(helper.getLevel(), player);
+        });
+        assertAdvancement(helper, player, "every_dish", true);
+        player.discard();
+        helper.succeed();
+    }
+
+    private static void pickUp(ServerPlayer player, Item item) {
+        player.getInventory().add(new ItemStack(item));
+        player.inventoryMenu.broadcastChanges();
+    }
+
+    private static void assertAdvancement(GameTestHelper helper, ServerPlayer player, String name, boolean done) {
+        Advancement advancement = player.getServer().getAdvancements().getAdvancement(BuriedDelight.id(name));
+        helper.assertTrue(advancement != null, "There should be an advancement " + name);
+        helper.assertTrue(player.getAdvancements().getOrStartProgress(advancement).isDone() == done, name + (done ? " should be done" : " should not be done yet"));
     }
 
     // --- Helpers ---

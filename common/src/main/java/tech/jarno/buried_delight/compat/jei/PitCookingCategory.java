@@ -2,6 +2,7 @@ package tech.jarno.buried_delight.compat.jei;
 
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.placement.HorizontalAlignment;
 import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
@@ -65,6 +66,9 @@ public class PitCookingCategory implements IRecipeCategory<PitCookingRecipe> {
     @Override
     public void createRecipeExtras(IRecipeExtrasBuilder builder, PitCookingRecipe recipe, IFocusGroup focuses) {
         builder.addRecipeArrowWidget().setPosition(66, 10);
+        int seconds = recipe.cookTime() / 20;
+        builder.addText(Component.literal(String.format("%d:%02d", seconds / 60, seconds % 60)), 40, 10).setPosition(58, 29)
+                .setTextAlignment(HorizontalAlignment.CENTER).setColor(TEXT_COLOR);
         Component soil = recipe.soil()
                 .map(key -> Component.translatable("jei.buried_delight.soil", Soil.name(key), Soil.REQUIRED_SLOTS))
                 .orElseGet(() -> Component.translatable("jei.buried_delight.any_soil"));
