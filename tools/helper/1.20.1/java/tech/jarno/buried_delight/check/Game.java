@@ -20,6 +20,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -64,6 +65,11 @@ final class Game {
     /** Normal servers don't tick the tests. */
     static void tickTests(List<GameTestInfo> tests) {
         GameTestTicker.SINGLETON.tick();
+    }
+
+    /** Whether a pit here would cook. That also takes the entities of the chunk, which are read from disk in the background. */
+    static boolean isTicking(ServerLevel level, BlockPos pos) {
+        return level.isPositionEntityTicking(pos) && level.areEntitiesLoaded(ChunkPos.asLong(pos));
     }
 
     static String name(GameTestInfo test) {

@@ -99,6 +99,18 @@ public final class ServerCheck {
     // --- The in-game tests ---
 
     private static void tests() {
+        // Before 26.x the tests don't wait until their chunks are ticking, and a pit that starts late isn't ready in time.
+        List<BlockPos> chunks = new ArrayList<>();
+        for (int x = 0; x < 6; x++) {
+            for (int z = 0; z < 4; z++) {
+                chunks.add(new BlockPos(x * 16, -59, z * 16));
+            }
+        }
+        STEPS.add(() -> {
+            chunks.forEach(ServerCheck::force);
+            return true;
+        });
+        STEPS.add(() -> chunks.stream().allMatch(pos -> Game.isTicking(level, pos)));
         STEPS.add(() -> {
             tests = Game.startTests(server, level);
             return true;

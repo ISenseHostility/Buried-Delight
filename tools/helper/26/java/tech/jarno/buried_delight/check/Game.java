@@ -5,6 +5,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestInfo;
 import net.minecraft.gametest.framework.GameTestRunner;
@@ -75,6 +76,11 @@ final class Game {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** From 26.x on, the tests wait for their chunks by themselves. */
+    static boolean isTicking(ServerLevel level, BlockPos pos) {
+        return true;
     }
 
     static String name(GameTestInfo test) {
