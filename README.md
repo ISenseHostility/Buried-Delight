@@ -144,7 +144,7 @@ Recipes and soils are datapack files. These examples are for **26.x**, the diffe
 ```json
 {
   "type": "buried_delight:pit_cooking",
-  "ingredients": ["#c:foods/raw_chicken", "minecraft:kelp"],
+  "ingredients": ["#buried_delight:ingredients/chicken", "minecraft:kelp"],
   "soil": "buried_delight:mud",
   "result": { "id": "minecraft:cooked_chicken", "count": 2 },
   "cook_time": 1200,
@@ -168,7 +168,7 @@ Name it with the language keys `soil.<namespace>.<name>` and `soil.<namespace>.<
 | | 26.x | 1.21.1 | 1.20.1 |
 | --- | --- | --- | --- |
 | Recipe folder | `recipe` | `recipe` | `recipes` |
-| Ingredient | `"minecraft:kelp"`, `"#c:foods/raw_chicken"` | `{ "item": "minecraft:kelp" }`, `{ "tag": "c:foods/raw_chicken" }` | `{ "item": "minecraft:kelp" }`, `{ "tag": "…" }` |
+| Ingredient | `"minecraft:kelp"`, `"#buried_delight:ingredients/chicken"` | `{ "item": "minecraft:kelp" }`, `{ "tag": "buried_delight:ingredients/chicken" }` | Same as 1.21.1 |
 | Result | `{ "id": …, "count": … }` | `{ "id": …, "count": … }` | `{ "item": …, "count": … }` |
 
 <a name="faq"></a>
