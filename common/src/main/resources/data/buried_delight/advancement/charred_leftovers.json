@@ -1,0 +1,26 @@
+{
+  "parent": "buried_delight:root",
+  "display": {
+    "icon": {
+      "id": "buried_delight:charred_leftovers"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.charred_leftovers.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.charred_leftovers.description"
+    }
+  },
+  "criteria": {
+    "leftovers": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "buried_delight:charred_leftovers"
+          }
+        ]
+      }
+    }
+  }
+}

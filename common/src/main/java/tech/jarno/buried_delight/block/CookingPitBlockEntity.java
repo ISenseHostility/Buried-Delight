@@ -1,5 +1,6 @@
 package tech.jarno.buried_delight.block;
 
+import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -39,7 +40,16 @@ public class CookingPitBlockEntity extends SyncedBlockEntity {
     public static final int BURN_DELAY = 6000;
 
     private static final int WALL_CHECK_INTERVAL = 20;
+    /** While a dish is ready, the comparator signal goes up by one every minute. */
+    private static final int SIGNAL_INTERVAL = 1200;
     private static final Identifier STEAM = Identifier.fromNamespaceAndPath(BuriedDelight.FARMERS_DELIGHT, "steam");
+
+    /**
+     * Minecraft 26.3 changed how block states are saved ("Name" became "id"), and it only converts its own block entities.
+     * Without this, a pit that is buried while a world is updated would lose its cover.
+     */
+    private static final Codec<BlockState> COVER_CODEC = Codec.withAlternative(BlockState.CODEC,
+            Codec.withAlternative(coverUnder("Name"), coverUnder("id")));
 
     private final List<ItemStack> ingredients = new ArrayList<>();
     private ItemStack wrap = ItemStack.EMPTY;
@@ -111,8 +121,12 @@ public class CookingPitBlockEntity extends SyncedBlockEntity {
         if (stage == PitStage.BURNT || !pit.checkHeat(level, pos)) {
             return;
         }
+        int signal = pit.signal();
         pit.progress++;
-        pit.setChanged();
+        level.blockEntityChanged(pos);
+        if (pit.signal() != signal) {
+            level.updateNeighbourForOutputSignal(pos, state.getBlock());
+        }
         if (stage == PitStage.COOKING && pit.progress >= pit.cookTime) {
             // Buckets, bottles and the like stay behind and come out when the pit is dug up.
             pit.ingredients.replaceAll(CookingPitBlockEntity::leftover);
@@ -180,6 +194,16 @@ public class CookingPitBlockEntity extends SyncedBlockEntity {
             this.holdsHeat = CookingPitBlock.hasWalls(level, pos);
         }
         return this.holdsHeat;
+    }
+
+    /** What a comparator reads: 1 to 7 while it cooks, 8 to 12 while it is ready, 15 once it is burnt. An open pit gives nothing. */
+    int signal() {
+        return switch (getBlockState().getValue(CookingPitBlock.STAGE)) {
+            case COOKING -> 1 + Math.min(6, (int) (7L * this.progress / Math.max(1, this.cookTime)));
+            case READY -> 8 + Math.min(4, this.progress / SIGNAL_INTERVAL);
+            case BURNT -> 15;
+            default -> 0;
+        };
     }
 
     // --- Digging up and serving ---
@@ -256,6 +280,10 @@ public class CookingPitBlockEntity extends SyncedBlockEntity {
 
     // --- Saving and syncing ---
 
+    private static Codec<BlockState> coverUnder(String key) {
+        return BuiltInRegistries.BLOCK.byNameCodec().fieldOf(key).codec().xmap(Block::defaultBlockState, BlockState::getBlock);
+    }
+
     private void sync() {
         setChanged();
         if (this.level != null) {
@@ -283,18 +311,9 @@ public class CookingPitBlockEntity extends SyncedBlockEntity {
         input.listOrEmpty("ingredients", ItemStack.CODEC).forEach(this.ingredients::add);
         this.wrap = input.read("wrap", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
         this.dish = input.read("dish", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
-        this.cover = input.read("cover", BlockState.CODEC).or(() -> readOldCover(input)).orElseGet(Blocks.AIR::defaultBlockState);
+        this.cover = input.read("cover", COVER_CODEC).orElseGet(Blocks.AIR::defaultBlockState);
         this.progress = input.getIntOr("progress", 0);
         this.cookTime = input.getIntOr("cook_time", 0);
         this.experience = input.getFloatOr("experience", 0.0F);
-    }
-
-    /**
-     * Minecraft 26.3 changed how block states are saved ("Name" became "id"), and it only converts its own block entities.
-     * Without this, a pit that is buried while a world is updated would lose its cover.
-     */
-    private static Optional<BlockState> readOldCover(ValueInput input) {
-        return input.child("cover").flatMap(cover -> cover.read("Name", BuiltInRegistries.BLOCK.byNameCodec())
-                .or(() -> cover.read("id", BuiltInRegistries.BLOCK.byNameCodec()))).map(Block::defaultBlockState);
     }
 }

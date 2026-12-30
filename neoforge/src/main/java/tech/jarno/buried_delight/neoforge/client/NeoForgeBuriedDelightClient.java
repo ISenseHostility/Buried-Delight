@@ -1,6 +1,7 @@
 package tech.jarno.buried_delight.neoforge.client;
 
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
@@ -15,7 +16,8 @@ import tech.jarno.buried_delight.soil.SoilFood;
 public final class NeoForgeBuriedDelightClient {
     public NeoForgeBuriedDelightClient(IEventBus modBus) {
         NeoForgeRenderers.register(modBus);
-        NeoForge.EVENT_BUS.addListener((RecipesReceivedEvent event) -> ClientRecipes.set(event.getRecipeMap().byType(ModContent.PIT_COOKING.get())));
+        // JEI makes its pages during this same event, so the recipes have to be there before its turn.
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, (RecipesReceivedEvent event) -> ClientRecipes.set(event.getRecipeMap().byType(ModContent.PIT_COOKING.get())));
         NeoForge.EVENT_BUS.addListener((ItemTooltipEvent event) -> SoilFood.addTooltip(event.getItemStack(), event.getToolTip()));
     }
 }

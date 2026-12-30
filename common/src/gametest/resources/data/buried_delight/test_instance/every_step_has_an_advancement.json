@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:every_step_has_an_advancement",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}
