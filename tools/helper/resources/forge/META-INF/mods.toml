@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="*"
+license="MIT"
+[[mods]]
+modId="buried_delight_gametest"
+version="1.0.0"
+displayName="Buried Delight Check"
+description='''Runs the checks of tools/test_jars.py. Never shipped.'''
+[[dependencies.buried_delight_gametest]]
+modId="buried_delight"
+mandatory=true
+versionRange="*"
+ordering="AFTER"
+side="BOTH"

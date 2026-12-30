@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "buried_delight_gametest",
+  "version": "1.0.0",
+  "name": "Buried Delight Check",
+  "description": "Runs the checks of tools/test_jars.py. Never shipped.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["tech.jarno.buried_delight.check.FabricCheck"]
+  },
+  "depends": {
+    "buried_delight": "*",
+    "fabric-api": "*"
+  }
+}

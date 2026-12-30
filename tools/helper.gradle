@@ -1,0 +1,47 @@
+// Builds the helper mod that tools/test_jars.py puts next to the finished jars: ./gradlew -I <this> :<loader>:helperJar
+// -PhelperSources is the folder in tools/helper for this Minecraft version, -PhelperOut is where the jars go.
+gradle.afterProject { p ->
+    if (!(p.name in ['fabric', 'forge', 'neoforge']) || !p.hasProperty('helperSources')) {
+        return
+    }
+    def helper = p.file(p.property('helperSources'))
+    def out = p.file(p.property('helperOut'))
+    def gametest = p.sourceSets.gametest
+    def common = p.project(':common')
+
+    def compile = p.tasks.register('compileHelper', JavaCompile) {
+        source new File(helper.parentFile, 'common'), new File(helper, 'java'), new File(helper, p.name), common.file('src/gametest/java')
+        classpath = gametest.compileClasspath
+        destinationDirectory = p.layout.buildDirectory.dir('helper/classes')
+        javaCompiler = p.javaToolchains.compilerFor(p.java.toolchain)
+        // The gametest classpath has the mod's own classes, which have to be there first
+        dependsOn p.tasks.named('classes')
+    }
+    def jar = p.tasks.register('devHelperJar', Jar) {
+        from(compile) { include '**/*.class' }
+        from common.file('src/gametest/resources')
+        from new File(helper.parentFile, "resources/${p.name}")
+        archiveFileName = 'helper-dev.jar'
+        destinationDirectory = p.layout.buildDirectory.dir('helper')
+    }
+    def finished = jar
+    if (p.plugins.hasPlugin('net.fabricmc.fabric-loom-remap')) {
+        def type = p.tasks.named('remapJar').get().class.superclass
+        finished = p.tasks.register('remapHelperJar', type) {
+            inputFile = jar.flatMap { it.archiveFile }
+            classpath.from gametest.compileClasspath
+            archiveFileName = 'helper-remapped.jar'
+            destinationDirectory = p.layout.buildDirectory.dir('helper')
+        }
+    } else if (p.plugins.hasPlugin('net.neoforged.moddev.legacyforge')) {
+        finished = p.obfuscation.reobfuscate(jar, p.sourceSets.main) {
+            archiveFileName = 'helper-remapped.jar'
+            destinationDirectory = p.layout.buildDirectory.dir('helper')
+        }
+    }
+    p.tasks.register('helperJar', Copy) {
+        from finished
+        into out
+        rename { "helper-${p.name}.jar" }
+    }
+}
