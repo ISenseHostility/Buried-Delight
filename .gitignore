@@ -126,3 +126,6 @@ dist/
 
 # Branding renderer
 node_modules/
+
+# Python
+__pycache__/
