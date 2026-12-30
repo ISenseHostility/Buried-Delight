@@ -59,10 +59,14 @@ def combinations():
 
 def jar(build, loader):
     where = ROOT / "build/release" if build not in FOLDERS else folder(build) / loader / "build/libs"
-    label = properties(ROOT / f"versions/{build}.properties")["minecraft_label"] if build not in FOLDERS else build
-    found = [file for file in where.glob(f"{MOD}-{loader}-{label}-*.jar") if not file.stem.endswith("-sources")]
+    if build in FOLDERS:
+        label, version = build, properties(folder(build) / "gradle.properties")["version"]
+    else:
+        label = properties(ROOT / f"versions/{build}.properties")["minecraft_label"]
+        version = f"{build}.{properties(ROOT / 'gradle.properties')['mod_revision']}"
+    found = list(where.glob(f"{MOD}-{loader}-{label}-{version}.jar"))
     if len(found) != 1:
-        raise SystemExit(f"Expected one {loader} jar for {build} in {where}, found {len(found)}. Build the jars first.")
+        raise SystemExit(f"There is no {version} jar for {loader} in {where}. Build the jars first.")
     names = subprocess.run(["unzip", "-l", found[0]], capture_output=True, text=True, check=True).stdout
     if "gametest" in names or "buried_delight/check" in names:
         raise SystemExit(f"{found[0].name} has the tests in it")

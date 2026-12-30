@@ -11,6 +11,7 @@ the messages above the hotbar and the recipes in JEI (not on Forge 26.x, which J
 import argparse
 import os
 import re
+import select
 import socket
 import struct
 import subprocess
@@ -34,14 +35,20 @@ class Rcon:
 
     def __init__(self, port):
         self.socket = socket.create_connection(("127.0.0.1", port), 30)
-        self.socket.settimeout(60)
+        self.number = 0
         self._packet(3, "test")
 
     def _packet(self, kind, text):
-        body = struct.pack("<ii", 1, kind) + text.encode() + b"\0\0"
+        self.number += 1
+        body = struct.pack("<ii", self.number, kind) + text.encode() + b"\0\0"
         self.socket.sendall(struct.pack("<i", len(body)) + body)
-        size = struct.unpack("<i", self._read(4))[0]
-        return self._read(size)[8:-2].decode("utf-8", "replace")
+        while True:
+            # Forge for 26.x sends nothing back when a command has nothing to say
+            if not select.select([self.socket], [], [], 15)[0]:
+                return ""
+            answer = self._read(struct.unpack("<i", self._read(4))[0])
+            if struct.unpack("<i", answer[:4])[0] >= self.number:
+                return answer[8:-2].decode("utf-8", "replace")
 
     def _read(self, size):
         data = b""
@@ -285,7 +292,8 @@ class Game:
         self.look(0.5, -60, 8.5, 0, -20)
         hungry = self.food_level()
         self.xdotool("mousedown", 3)
-        self.check("eating it gives an effect", lambda: re.search(r"nourishment|absorption|id: 22\b", self.effects().lower()) is not None)
+        # 1.20.1 only shows the number of an effect, which other mods can change. The player has no other effect here.
+        self.check("eating it gives an effect", lambda: re.search(r"nourishment|absorption|\bid: \d+", self.effects().lower()) is not None)
         self.xdotool("mouseup", 3)
         self.check("and fills the stomach", lambda: self.food_level() > hungry)
 
@@ -330,7 +338,10 @@ class Game:
 
         self.key("l")
         time.sleep(3)
-        self.shot("advancements")
+        for tab in range(4):  # The mod's own tab isn't always in the same place
+            self.xdotool("mousemove", 2 * ((640 - 252) // 2 + 14 + tab * 32), 2 * ((360 - 140) // 2 - 14))
+            self.click(1)
+            self.shot(f"advancements-{tab}")
         self.key("Escape")
 
     def hover(self, index):

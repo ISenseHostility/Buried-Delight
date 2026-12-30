@@ -27,7 +27,11 @@ gradle.afterProject { p ->
         }
         if (p.property('minecraft_version') == '1.21.1') {
             // JEI has a build for this one, but the project doesn't use it. Forge 26.x has none.
-            p.dependencies.add('runtimeOnly', "mezz.jei:jei-1.21.1-forge:${p.property('jei_version')}")
+            for (library in ["mezz.jei:jei-1.21.1-forge:${p.property('jei_version')}", 'net.mezzdev.config:mezz_config-1.21.1-forge:0.7.1']) {
+                p.dependencies.add('runtimeOnly', library) {
+                    transitive = false
+                }
+            }
         }
     }
 }
