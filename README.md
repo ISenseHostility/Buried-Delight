@@ -25,21 +25,21 @@
 
 **Buried Delight** is an addon for [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) that takes the kitchen outside and puts it underground. **You cook by burying your food:** heat stones in a hole, lay leaves over the ingredients, cover them with earth, and dig dinner up when the steam says it's done.
 
-And **the ground is part of the recipe.** Bury the same chicken in mud instead of dirt and you get a different dish. Sand makes food quick to eat, moss makes it heal.
+And **the ground is part of the recipe.** Bury the same chicken in mud instead of dirt and you get a different dish. Sand makes food quick to eat, moss makes it heal, and nothing ever burns in clay.
 
 <a name="features"></a>
 <img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **🕳️ Cook in the ground:** no new machine and no menu. The kitchen is a hole you dig yourself, and you do everything with the items in your hand.
-- **🪨 The soil is the seasoning:** the four walls and the cover decide how the meal turns out. Mud, sand and moss each give the food a bonus of their own.
-- **🍗 Nine dishes:** from Ember Roots and Ash Bread to a Pit Roast for three. Three of them only exist if you bury them in the right soil.
+- **🪨 The soil is the seasoning:** the four walls and the cover decide how the meal turns out. Mud, sand, moss and clay each have a bonus of their own.
+- **🍗 Ten dishes:** from Ember Roots and Ash Bread to a Pit Roast for three. Four of them only exist if you bury them in the right soil.
 - **💨 Read the steam:** thin wisps mean it's cooking, a thick column means it's ready, black smoke means you forgot about it.
-- **🔥 You can burn dinner:** five minutes after it's done, a meal turns into Charred Leftovers. Those still work as fuel and compost.
+- **🔥 You can burn dinner:** five minutes after it's done, a meal turns into Charred Leftovers, unless you sealed it in clay. Leftovers still work as fuel and compost.
 - **⛏️ Honest pits:** dig too early and you get your ingredients back, but the stones go cold. Break a wall and the heat escapes until you fix it.
-- **💬 It tells you what's going on:** a short message above the hotbar says what the ingredients make, what's still missing and which soil you buried it in.
+- **💬 It tells you what's going on:** a short message above the hotbar says what the ingredients make, what's still missing and which soil you buried it in. Use a buried pit with an empty hand and it says how dinner is doing.
 - **📖 JEI support:** look up any dish in [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) to see its ingredients, cooking time and soil.
 - **🔴 Redstone:** a comparator behind one of the walls reads the pit, so a lamp or a bell can tell you when dinner is ready.
-- **🏆 Advancements:** seven of them, from your first Fire Stones to eating every dish.
+- **🏆 Advancements:** eight of them, from your first Fire Stones to eating every dish.
 - **🧩 Made for modpacks:** dishes and soils are plain datapack files, so you can add your own.
 - **🌐 Multi-loader:** Fabric, Forge and NeoForge, on Minecraft 1.20.1, 1.21.1 and 26.x.
 
@@ -62,7 +62,7 @@ And **the ground is part of the recipe.** Bury the same chicken in mud instead o
 <a name="soils"></a>
 <img src="branding/headers/soils.gif" alt="Soils" width="100%">
 
-<img src="branding/soils.gif" alt="Dirt gives no bonus, mud gives one extra serving, sand makes food twice as fast to eat and moss clears a harmful effect" width="100%">
+<img src="branding/soils.gif" alt="Dirt gives no bonus, mud gives one extra serving, sand makes food twice as fast to eat, moss clears a harmful effect and nothing burns in clay" width="100%">
 
 The four walls and the cover are five spots. **If at least three of them are the same soil, it seasons the food.**
 
@@ -72,8 +72,9 @@ The four walls and the cover are five spots. **If at least three of them are the
 | <img src="branding/soils/mud.png" alt="" width="32" height="32"> **Mud** | Mud, Packed Mud, Muddy Mangrove Roots | Keeps the food tender: **one extra serving** |
 | <img src="branding/soils/sand.png" alt="" width="32" height="32"> **Sand** | Sand, Red Sand (any block in `#minecraft:sand`) | Bakes it crisp: **eaten in half the time** |
 | <img src="branding/soils/moss.png" alt="" width="32" height="32"> **Moss** | Moss Block, Mossy Cobblestone (and Pale Moss on 26.x) | Fills it with herbs: **clears one harmful effect** |
+| <img src="branding/soils/clay.png" alt="" width="32" height="32"> **Clay** | Clay, Terracotta in any color (not glazed) | Seals the pit: **the food in it can't burn** |
 
-You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul sand or soul soil. Food remembers its soil, and the tooltip shows it.
+You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul sand or soul soil. Food remembers its soil, and the tooltip shows it. Digging several pits next to each other? A buried pit counts as the block it's covered with.
 
 <a name="dishes"></a>
 <img src="branding/headers/dishes.gif" alt="Dishes" width="100%">
@@ -88,6 +89,7 @@ You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul 
 | <img src="branding/items/pit_chicken.png" alt="" width="32" height="32"> **Pit Chicken** | 2 Raw Chicken, Mushroom, Rice | Any soil | 1:30 | 2 | 12 | Nourishment, 3:00 |
 | <img src="branding/items/beggars_chicken.png" alt="" width="32" height="32"> **Beggar's Chicken** | 2 Raw Chicken, Mushroom, Rice | **Mud** | 2:00 | 2 + 1 | 16 | Nourishment, 5:00 |
 | <img src="branding/items/pulled_pork_parcel.png" alt="" width="32" height="32"> **Pulled Pork Parcel** | 2 Raw Porkchops, Apple, Onion | Any soil | 2:00 | 2 | 12 | Nourishment, 3:00 |
+| <img src="branding/items/clay_baked_ham.png" alt="" width="32" height="32"> **Clay-Baked Ham** | 2 Raw Porkchops, Apple, Onion | **Clay** | 2:00 | 2 | 14 | Nourishment, 5:00 |
 | <img src="branding/items/pit_roast.png" alt="" width="32" height="32"> **Pit Roast** | 2 Raw Beef or Mutton, Potato, Carrot, Onion | Any soil | 2:00 | 3 | 14 | Nourishment, 3:00 |
 | <img src="branding/items/charred_leftovers.png" alt="" width="32" height="32"> **Charred Leftovers** | Whatever you forgot | | 5:00 too long | As many as the dish | 2 | Smelts 4 items, or 65% on the compost heap |
 
@@ -131,7 +133,7 @@ Without Farmer's Delight, vanilla items and effects fill in: an **Allium** count
 
 - **Other mods' food:** recipes accept the shared tags for raw meat, crops, mushrooms and dough, so ingredients from other mods work too.
 - **Leaves:** any leaves wrap a meal, modded ones included. Modpacks can add more to `#buried_delight:leaf_wraps`.
-- **Soil:** blocks from other mods count once they're in `#buried_delight:soils/mud`, `soils/sand` or `soils/moss`. What can cover a pit is up to `#buried_delight:pit_covers`.
+- **Soil:** blocks from other mods count once they're in `#buried_delight:soils/mud`, `soils/sand`, `soils/moss` or `soils/clay`. What can cover a pit is up to `#buried_delight:pit_covers`.
 - **JEI:** shows every pit recipe with its soil, on every loader except Forge for 26.x, which JEI doesn't support.
 
 Found a mod that doesn't get along? Please [open an issue](https://github.com/ISenseHostility/buried-delight/issues).
@@ -154,14 +156,15 @@ Recipes and soils are datapack files. These examples are for **26.x**, the diffe
 }
 ```
 
-**A soil** goes in `data/<namespace>/buried_delight/soil/`. Everything except `blocks` is optional.
+**A soil** goes in `data/<namespace>/buried_delight/soil/`. Everything except `blocks` is optional. If a block is in your soil and in one of this mod's, yours wins.
 
 ```json
 {
   "blocks": "#mypack:volcanic_soils",
   "extra_servings": 0,
   "eat_time_multiplier": 1.0,
-  "clears_harmful_effect": false
+  "clears_harmful_effect": false,
+  "prevents_burning": false
 }
 ```
 
@@ -177,16 +180,16 @@ Name it with the language keys `soil.<namespace>.<name>` and `soil.<namespace>.<
 <img src="branding/headers/faq.gif" alt="FAQ" width="100%">
 
 **Why won't my food cook?**
-Something is letting the heat out. All four sides of the hole have to be full, solid blocks. The pit says so when you use it.
+Something is letting the heat out. All four sides of the hole have to be full, solid blocks. Use the pit with an empty hand and it says so.
 
 **Which soil did I bury it in?**
 The message says so as you cover the pit, and the food keeps it in its tooltip. If you get no bonus, fewer than three of the five blocks were the same soil.
 
 **Can I leave a pit alone?**
-Yes, but not for too long. A pit only cooks while its chunk is loaded, and burns five minutes after it's ready.
+Yes, but not for too long. A pit only cooks while its chunk is loaded, and burns five minutes after it's ready. In clay it never burns, so you can dig it up whenever you like.
 
 **Can redstone tell me when dinner is ready?**
-Yes. Put a comparator behind one of the four walls, with its two torches against that wall. It gives 1 to 7 while the food cooks, 8 as soon as it's ready and one more every minute, up to 12 in the last minute. Burnt food gives 15, an open pit gives 0.
+Yes. Put a comparator behind one of the four walls, with its two torches against that wall. It gives 1 to 7 while the food cooks, 8 as soon as it's ready and one more every minute, up to 12 in the last minute. In clay it stays at 8. Burnt food gives 15, an open pit gives 0.
 
 **Can I add it to an existing world?**
 Yes. It adds no world generation, so nothing you already have changes.

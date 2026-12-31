@@ -1,5 +1,18 @@
 # Changelog
 
+## Release 4
+
+The server and every player have to update together.
+
+- 🐛 After you mine the cover of a pit, you see the food in it right away. The pit used to look empty until someone took something out of it.
+- 🐛 Holding the mouse button a moment too long while you mine the cover no longer breaks the pit under it. For one second, only the cover comes off.
+- 🏺 New soil: clay. It seals the pit, so the food in it can't burn, however long you leave it. Clay and terracotta in any color (not glazed) count as walls, and clay as the cover. A comparator stays at 8 there.
+- 🍖 New dish: Clay-Baked Ham. Bury 2 raw porkchops, an apple and an onion (or an allium) in clay. It fills more than a Pulled Pork Parcel, and its effect lasts longer.
+- 💬 Use a buried pit with an empty hand and it says how dinner is doing: still cooking, losing its heat through a missing wall, ready or burnt. Before, a buried pit said nothing.
+- 🪨 Pits next to each other work better: a buried pit counts as the block it's covered with, so a row of mud pits still gives the bonus of mud.
+- 🏆 An advancement for Clay-Baked Ham. It also counts for "Well Grounded" now, so if you already had that one, you get it back by eating the ham.
+- 🧩 For modpacks: soils can have `"prevents_burning": true`. If a block is in your own soil and in one of this mod's, yours now wins.
+
 ## Release 3
 
 - 🐛 Minecraft 1.20.1: joining a multiplayer server with Buried Delight works. Release 2 disconnected everyone with "Missing tag". The server needs this update.

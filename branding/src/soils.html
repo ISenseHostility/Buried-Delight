@@ -7,7 +7,7 @@
 <script src="lib/pixel.js"></script>
 <style>
   #art { width: 1600px; height: 400px; }
-  .step { position: absolute; width: 360px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .step { position: absolute; width: 312px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .step b {
     font: 44px/0.8 'Jersey 10', sans-serif; font-weight: normal; color: var(--cream); white-space: nowrap;
     text-shadow: 0 4px 0 var(--ink), 4px 0 0 var(--ink), -4px 0 0 var(--ink), 0 -4px 0 var(--ink),
@@ -20,13 +20,14 @@
 <div id="art"><div class="layer" id="labels"></div></div>
 <script>
   const { C, px, vGradient, glow, draw, outline, pit, frame, grain, textures, loop, glint, show } = PX;
-  const SCALE = 8, W = 200, H = 50, CARD = 42, GAP = 5, X0 = 8, Y0 = 4, CH = 31;
-  const hole = { x: 5, w: 14, h: 13 };
+  const SCALE = 8, W = 200, H = 50, CARD = 36, GAP = 3, X0 = 4, Y0 = 4, CH = 31;
+  const hole = { x: 4, w: 11, h: 13 };
   const CARDS = [
     { title: 'Dirt', detail: 'Plain and honest', soil: 'dirt', dish: 'item/pit_roast' },
     { title: 'Mud', detail: 'One extra serving', soil: 'mud', dish: 'item/beggars_chicken' },
     { title: 'Sand', detail: 'Eaten twice as fast', soil: 'sand', dish: 'item/sand_baked_bread' },
     { title: 'Moss', detail: 'Cures a bad effect', soil: 'moss', dish: 'item/moss_smoked_salmon' },
+    { title: 'Clay', detail: 'Never burns', soil: 'clay', dish: 'item/clay_baked_ham' },
   ];
 
   textures(CARDS.map((card) => card.dish)).then((tex) => {
@@ -45,10 +46,10 @@
   CARDS.forEach((card, i) => {
     const x0 = X0 + i * (CARD + GAP);
     // The four walls and the cover are what counts, so they stand out against the dirt around them.
-    pit(c, x0 + 1, Y0 + 1, CARD - 2, CH - 2, { ground: 10, hole, wall: 4, soil: card.soil, stones: 'hot', leaves: true, cover: true, steam: 'wisps', steamLag: [0, 0.13, -0.13, 0.07][i] });
+    pit(c, x0 + 1, Y0 + 1, CARD - 2, CH - 2, { ground: 10, hole, wall: 3, soil: card.soil, stones: 'hot', leaves: true, cover: true, steam: 'wisps', steamLag: [0, 0.13, -0.13, 0.07, -0.07][i] });
     const dish = outline(tex[card.dish]);
-    glow(c, x0 + 32, Y0 + 19, 9, [C.d2, C.d1], (x, y) => y > Y0 + 12 && x < x0 + CARD - 1, 0.9);
-    draw(c, glint(dish, Math.max(0, Math.min(1, loop() * 4 - i)), C.cream), x0 + 23, Y0 + 10); // the dishes shine one after the other
+    glow(c, x0 + 26, Y0 + 19, 9, [C.d2, C.d1], (x, y) => y > Y0 + 12 && x < x0 + CARD - 1, 0.9);
+    draw(c, glint(dish, Math.max(0, Math.min(1, loop() * 5 - i)), C.cream), x0 + 17, Y0 + 10); // the dishes shine one after the other
     edge(x0);
   });
   frame(c, W, H, 4, C.ink, null);
@@ -58,7 +59,7 @@
     const x0 = X0 + i * (CARD + GAP);
     const label = document.createElement('div');
     label.className = 'step';
-    label.style.left = ((x0 + CARD / 2) * SCALE - 180) + 'px';
+    label.style.left = ((x0 + CARD / 2) * SCALE - 156) + 'px';
     label.style.top = (Y0 + CH + 4) * SCALE + 'px';
     label.innerHTML = `<b>${card.title}</b><span>${card.detail}</span>`;
     document.getElementById('labels').appendChild(label);

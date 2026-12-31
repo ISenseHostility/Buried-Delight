@@ -16,7 +16,7 @@
   const { S, canvas, draw, pit, icon, scaled, ready } = PX;
   const art = document.getElementById('art');
   const list = [
-    S.buriedRoast(), S.roast(), S.leaf(), S.shovel(), S.fire(), S.block('dirt'), S.block('mud'), S.block('sand'), S.block('moss'),
+    S.buriedRoast(), S.roast(), S.leaf(), S.shovel(), S.fire(), S.block('dirt'), S.block('mud'), S.block('sand'), S.block('moss'), S.block('clay'),
     S.star(), S.arrow(), S.next(), S.question(), S.gear(15), S.puzzle(), S.bubble(), S.hammer(), S.scroll(),
   ];
   list.forEach((s) => { const c = canvas(s.w, s.h); draw(c.getContext('2d'), s, 0, 0); art.appendChild(scaled(c, 6)); });
