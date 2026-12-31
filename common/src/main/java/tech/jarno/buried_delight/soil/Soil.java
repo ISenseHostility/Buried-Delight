@@ -3,6 +3,7 @@ package tech.jarno.buried_delight.soil;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.Util;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import tech.jarno.buried_delight.BuriedDelight;
 import tech.jarno.buried_delight.ModContent;
+import tech.jarno.buried_delight.block.CookingPitBlockEntity;
 
 /**
  * What a kind of ground does to food cooked in it. Loaded from {@code data/<namespace>/buried_delight/soil/*.json}.
@@ -33,8 +35,9 @@ import tech.jarno.buried_delight.ModContent;
  * @param extraServings        servings added on top of what the recipe gives
  * @param eatTimeMultiplier    scales how long the food takes to eat
  * @param clearsHarmfulEffect  whether eating the food removes one harmful effect
+ * @param preventsBurning      whether a finished dish keeps for as long as it stays in the ground
  */
-public record Soil(HolderSet<Block> blocks, int extraServings, float eatTimeMultiplier, boolean clearsHarmfulEffect) {
+public record Soil(HolderSet<Block> blocks, int extraServings, float eatTimeMultiplier, boolean clearsHarmfulEffect, boolean preventsBurning) {
     public static final ResourceKey<Registry<Soil>> REGISTRY = ResourceKey.createRegistryKey(BuriedDelight.id("soil"));
 
     /** How many of the five slots (four walls and the cover) must match for a soil to take hold. */
@@ -44,19 +47,26 @@ public record Soil(HolderSet<Block> blocks, int extraServings, float eatTimeMult
             RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("blocks").forGetter(Soil::blocks),
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("extra_servings", 0).forGetter(Soil::extraServings),
             ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("eat_time_multiplier", 1.0F).forGetter(Soil::eatTimeMultiplier),
-            Codec.BOOL.optionalFieldOf("clears_harmful_effect", false).forGetter(Soil::clearsHarmfulEffect)
+            Codec.BOOL.optionalFieldOf("clears_harmful_effect", false).forGetter(Soil::clearsHarmfulEffect),
+            Codec.BOOL.optionalFieldOf("prevents_burning", false).forGetter(Soil::preventsBurning)
     ).apply(instance, Soil::new));
 
-    /** Finds the soil that dominates a pit, if any does. Plain dirt has no entry, so it gives an empty result. */
+    /**
+     * Finds the soil that dominates a pit, if any does. Plain dirt has no entry, so it gives an empty result. A soil from a
+     * datapack wins over one of this mod's own with the same blocks.
+     */
     public static Optional<ResourceKey<Soil>> around(Level level, BlockPos pit, BlockState cover) {
         List<BlockState> slots = new ArrayList<>(5);
         slots.add(cover);
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            slots.add(level.getBlockState(pit.relative(side)));
+            BlockPos wall = pit.relative(side);
+            // Another buried pit is as good as the ground it is covered with.
+            slots.add(level.getBlockEntity(wall) instanceof CookingPitBlockEntity next && !next.cover().isAir()
+                    ? next.cover() : level.getBlockState(wall));
         }
         return level.registryAccess().registryOrThrow(REGISTRY).holders()
                 .filter(soil -> slots.stream().filter(slot -> slot.is(soil.value().blocks())).count() >= REQUIRED_SLOTS)
-                .findFirst()
+                .min(Comparator.comparing(soil -> soil.key().location().getNamespace().equals(BuriedDelight.MOD_ID)))
                 .map(Holder.Reference::key);
     }
 

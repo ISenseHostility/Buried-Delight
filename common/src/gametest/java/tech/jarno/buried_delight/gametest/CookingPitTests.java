@@ -14,6 +14,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -61,6 +62,9 @@ public final class CookingPitTests {
             new TestCase("mud_makes_beggars_chicken_with_an_extra_serving", 4000, CookingPitTests::mudMakesBeggarsChickenWithAnExtraServing),
             new TestCase("sand_makes_bread_that_is_quick_to_eat", 4000, CookingPitTests::sandMakesBreadThatIsQuickToEat),
             new TestCase("moss_clears_one_harmful_effect", 4000, CookingPitTests::mossClearsOneHarmfulEffect),
+            new TestCase("clay_seals_the_pit", 9000, CookingPitTests::claySealsThePit),
+            new TestCase("a_buried_pit_tells_how_it_is_doing", 9000, CookingPitTests::aBuriedPitTellsHowItIsDoing),
+            new TestCase("the_pit_next_door_counts_as_its_cover", 100, CookingPitTests::thePitNextDoorCountsAsItsCover),
             new TestCase("two_mud_sides_are_not_enough", 4000, CookingPitTests::twoMudSidesAreNotEnough),
             new TestCase("soil_seasons_dishes_that_have_no_special_recipe", 4000, CookingPitTests::soilSeasonsDishesThatHaveNoSpecialRecipe),
             new TestCase("meals_give_their_effect", 100, CookingPitTests::mealsGiveTheirEffect),
@@ -82,6 +86,7 @@ public final class CookingPitTests {
     private static final ItemLike[] ROAST = {Items.BEEF, Items.MUTTON, Items.POTATO, Items.CARROT, farmersDelight("onion", Items.ALLIUM)};
     private static final ItemLike[] CHICKEN = {Items.CHICKEN, Items.CHICKEN, Items.BROWN_MUSHROOM, farmersDelight("rice", Items.WHEAT)};
     private static final ItemLike[] SALMON = {Items.SALMON, Items.SALMON, Items.SWEET_BERRIES, Items.KELP};
+    private static final ItemLike[] PORK = {Items.PORKCHOP, Items.PORKCHOP, Items.APPLE, farmersDelight("onion", Items.ALLIUM)};
     private static final ItemLike[] BREAD = {DOUGH, DOUGH};
 
     private CookingPitTests() {
@@ -147,6 +152,69 @@ public final class CookingPitTests {
             helper.assertTrue(player.hasEffect(MobEffects.DIG_SPEED), "Good effects should stay");
             helper.succeed();
         });
+    }
+
+    private static void claySealsThePit(GameTestHelper helper) {
+        helper.setBlock(PIT.north(2).below(), Blocks.STONE);
+        helper.setBlock(PIT.north(2), Blocks.COMPARATOR.defaultBlockState().setValue(ComparatorBlock.FACING, Direction.SOUTH));
+        Player player = fillAndBury(helper, Blocks.CLAY, Blocks.CLAY, PORK, Blocks.TERRACOTTA, Blocks.DIRT, Blocks.DIRT);
+        helper.runAfterDelay(2400 + 10, () -> {
+            assertStage(helper, PitStage.READY);
+            assertSignal(helper, 8);
+        });
+        helper.runAfterDelay(2400 + CookingPitBlockEntity.BURN_DELAY + 200, () -> {
+            assertStage(helper, PitStage.READY);
+            assertSignal(helper, 8);
+            assertStatus(helper, "ready_sealed");
+            for (ItemStack serving : digUpAndServe(helper, player, 2)) {
+                assertIs(helper, serving, ModContent.CLAY_BAKED_HAM.get());
+                assertSoil(helper, serving, "clay");
+            }
+            helper.succeed();
+        });
+    }
+
+    /** Two spots of mud, and a wall that is another pit covered with mud. */
+    private static void thePitNextDoorCountsAsItsCover(GameTestHelper helper) {
+        BlockPos next = PIT.east();
+        surround(helper, Blocks.DIRT, Blocks.MUD);
+        helper.setBlock(PIT, Blocks.DIRT);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            helper.setBlock(next.relative(side), side == Direction.WEST ? Blocks.DIRT : Blocks.STONE);
+        }
+        helper.setBlock(next, ModContent.COOKING_PIT.get());
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (ItemLike item : new ItemLike[] {Items.FLINT_AND_STEEL, DOUGH, DOUGH, Items.OAK_LEAVES, Blocks.MUD}) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+            helper.useBlock(next, player);
+        }
+        helper.assertBlockProperty(next, CookingPitBlock.STAGE, PitStage.COOKING);
+        helper.setBlock(PIT, ModContent.COOKING_PIT.get());
+        fill(helper, player, BREAD);
+        click(helper, player, Blocks.MUD);
+        assertStage(helper, PitStage.COOKING);
+        assertSoil(helper, pit(helper).dish(), "mud");
+        helper.succeed();
+    }
+
+    private static void aBuriedPitTellsHowItIsDoing(GameTestHelper helper) {
+        fillAndBury(helper, Blocks.DIRT, Blocks.DIRT, BREAD);
+        assertStatus(helper, "cooking");
+        helper.setBlock(PIT.north(), Blocks.AIR);
+        assertStatus(helper, "heat_escapes");
+        helper.setBlock(PIT.north(), Blocks.DIRT);
+        assertStatus(helper, "cooking");
+        // The pit only looks at its walls now and then, so it may take a second longer.
+        helper.runAfterDelay(900 + 30, () -> assertStatus(helper, "ready"));
+        helper.runAfterDelay(900 + CookingPitBlockEntity.BURN_DELAY + 30, () -> {
+            assertStatus(helper, "burnt");
+            helper.succeed();
+        });
+    }
+
+    private static void assertStatus(GameTestHelper helper, String status) {
+        String told = pit(helper).status().getContents() instanceof TranslatableContents contents ? contents.getKey() : "";
+        helper.assertTrue(told.equals("message.buried_delight." + status), "The pit should say " + status + " but it says " + told);
     }
 
     private static void twoMudSidesAreNotEnough(GameTestHelper helper) {
@@ -320,7 +388,17 @@ public final class CookingPitTests {
         helper.assertValueEqual(pit(helper).ingredients().size(), BREAD.length, "ingredients kept");
         helper.assertItemEntityCountIs(Items.DIRT, PIT, 3, 1);
         helper.assertItemEntityNotPresent(ModContent.FIRE_STONES.get(), PIT, 3);
-        helper.succeed();
+        // Holding the button a bit longer doesn't break the pit too.
+        helper.assertTrue(miningSpeed(helper) == 0, "The pit should not break right after its cover");
+        helper.runAfterDelay(30, () -> {
+            helper.assertTrue(miningSpeed(helper) > 0, "The pit should be breakable again");
+            helper.succeed();
+        });
+    }
+
+    private static float miningSpeed(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        return helper.getBlockState(PIT).getDestroyProgress(player, helper.getLevel(), helper.absolutePos(PIT));
     }
 
     private static void miningAnOpenPitBreaksIt(GameTestHelper helper) {
@@ -409,7 +487,7 @@ public final class CookingPitTests {
         pickUp(player, ModContent.EMBER_ROOTS.get());
         assertAdvancement(helper, player, "first_dish", true);
         for (Item item : List.of(ModContent.BEGGARS_CHICKEN.get(), ModContent.SAND_BAKED_BREAD.get(), ModContent.MOSS_SMOKED_SALMON.get(),
-                ModContent.CHARRED_LEFTOVERS.get())) {
+                ModContent.CLAY_BAKED_HAM.get(), ModContent.CHARRED_LEFTOVERS.get())) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
             assertAdvancement(helper, player, name, false);
             pickUp(player, item);

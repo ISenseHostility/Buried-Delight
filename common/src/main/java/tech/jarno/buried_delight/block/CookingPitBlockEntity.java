@@ -47,6 +47,8 @@ public class CookingPitBlockEntity extends BlockEntity {
     public static final int BURN_DELAY = 6000;
 
     private static final int WALL_CHECK_INTERVAL = 20;
+    /** For how long an open pit can't be broken after its cover was mined. */
+    private static final int MINING_PAUSE = 20;
     /** While a dish is ready, the comparator signal goes up by one every minute. */
     private static final int SIGNAL_INTERVAL = 1200;
     private static final ResourceLocation STEAM = ResourceLocation.fromNamespaceAndPath(BuriedDelight.FARMERS_DELIGHT, "steam");
@@ -61,6 +63,8 @@ public class CookingPitBlockEntity extends BlockEntity {
     private float experience;
     /** Whether the walls were intact at the last check. Not saved, both sides work it out for themselves. */
     private boolean holdsHeat = true;
+    /** When the cover was mined, or -1. Not saved, but players get it. */
+    private long coverMinedAt = -1;
 
     public CookingPitBlockEntity(BlockPos pos, BlockState state) {
         super(ModContent.COOKING_PIT_ENTITY.get(), pos, state);
@@ -120,6 +124,9 @@ public class CookingPitBlockEntity extends BlockEntity {
         PitStage stage = state.getValue(CookingPitBlock.STAGE);
         if (stage == PitStage.BURNT || !pit.checkHeat(level, pos)) {
             return;
+        }
+        if (stage == PitStage.READY && pit.progress == 0 && pit.sealedBy().isPresent()) {
+            return; // The clock never starts, so it doesn't burn.
         }
         int signal = pit.signal();
         pit.progress++;
@@ -196,6 +203,25 @@ public class CookingPitBlockEntity extends BlockEntity {
         return this.holdsHeat;
     }
 
+    /** The soil that keeps the finished dish from burning, if it does. */
+    private Optional<ResourceKey<Soil>> sealedBy() {
+        return Optional.ofNullable(this.dish.get(ModContent.COOKED_IN.get()))
+                .filter(key -> Soil.get(this.level, key).filter(Soil::preventsBurning).isPresent());
+    }
+
+    /** What a buried pit tells someone who asks. */
+    public Component status() {
+        Component name = this.dish.getHoverName();
+        return switch (getBlockState().getValue(CookingPitBlock.STAGE)) {
+            case READY -> sealedBy().map(soil -> Component.translatable("message.buried_delight.ready_sealed", name, Soil.name(soil)))
+                    .orElseGet(() -> Component.translatable("message.buried_delight.ready", name));
+            case BURNT -> Component.translatable("message.buried_delight.burnt");
+            default -> CookingPitBlock.hasWalls(this.level, this.worldPosition)
+                    ? Component.translatable("message.buried_delight.cooking", name)
+                    : Component.translatable("message.buried_delight.heat_escapes");
+        };
+    }
+
     /** What a comparator reads: 1 to 7 while it cooks, 8 to 12 while it is ready, 15 once it is burnt. An open pit gives nothing. */
     int signal() {
         return switch (getBlockState().getValue(CookingPitBlock.STAGE)) {
@@ -239,6 +265,14 @@ public class CookingPitBlockEntity extends BlockEntity {
         ExperienceOrb.award(serverLevel, Vec3.upFromBottomCenterOf(this.worldPosition, 1.0), points);
         this.experience = 0;
         changeStage(PitStage.SERVED);
+    }
+
+    void coverMined() {
+        this.coverMinedAt = this.level.getGameTime();
+    }
+
+    boolean isCoverJustMined(long time) {
+        return this.coverMinedAt >= 0 && time - this.coverMinedAt < MINING_PAUSE;
     }
 
     ItemStack takeServing() {
@@ -313,11 +347,18 @@ public class CookingPitBlockEntity extends BlockEntity {
         this.progress = tag.getInt("progress");
         this.cookTime = tag.getInt("cook_time");
         this.experience = tag.getFloat("experience");
+        this.coverMinedAt = tag.contains("cover_mined_at") ? tag.getLong("cover_mined_at") : -1;
+        if (this.level != null && this.level.isClientSide) {
+            // Mining the cover changes the block twice in a moment, and the game can end up with an old picture of it.
+            this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
+        }
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = saveWithoutMetadata(registries);
+        tag.putLong("cover_mined_at", this.coverMinedAt); // Players have to know this, but it isn't saved.
+        return tag;
     }
 
     @Override
