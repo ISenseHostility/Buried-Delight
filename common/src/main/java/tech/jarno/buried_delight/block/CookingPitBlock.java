@@ -5,9 +5,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -176,8 +178,14 @@ public class CookingPitBlock extends BaseEntityBlock {
 
     private static InteractionResult takeOut(BlockState state, Level level, BlockPos pos, Player player) {
         PitStage stage = state.getValue(STAGE);
-        if (stage.isBuried() || !(level.getBlockEntity(pos) instanceof CookingPitBlockEntity pit)) {
+        if (!(level.getBlockEntity(pos) instanceof CookingPitBlockEntity pit)) {
             return InteractionResult.PASS;
+        }
+        if (stage.isBuried()) {
+            if (!level.isClientSide && player.getMainHandItem().isEmpty()) {
+                tell(player, pit.status());
+            }
+            return InteractionResult.PASS; // Whatever is in the other hand can still be used.
         }
         if ((stage == PitStage.COLD || stage == PitStage.HOT) && pit.ingredients().isEmpty()) {
             return InteractionResult.PASS;
@@ -249,7 +257,18 @@ public class CookingPitBlock extends BaseEntityBlock {
             return false;
         }
         pit.digUp(player);
+        pit.coverMined();
+        level.scheduleTick(pos, state.getBlock(), 2);
         return true;
+    }
+
+    /**
+     * The game of the player who mined the cover thought that the whole block would be gone, and forgot what is in it. It only
+     * puts the pit back after it got the contents, so they are sent once more.
+     */
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
     }
 
     @Override
@@ -258,6 +277,13 @@ public class CookingPitBlock extends BaseEntityBlock {
             pit.dropContents();
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    /** Whoever holds the button a moment too long would mine right through the cover and break the pit with dinner in it. */
+    @Override
+    public float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof CookingPitBlockEntity pit && pit.isCoverJustMined(player.level().getGameTime())
+                ? 0.0F : super.getDestroyProgress(state, player, level, pos);
     }
 
     @Override

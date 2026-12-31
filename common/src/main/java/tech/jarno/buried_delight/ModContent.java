@@ -62,6 +62,7 @@ public final class ModContent {
     public static final Entry<Item> EMBER_ROOTS = meal("ember_roots", 8, 0.6F, MealEffect.NOURISHMENT, SHORT);
     public static final Entry<Item> PIT_ROAST = meal("pit_roast", 14, 0.75F, MealEffect.NOURISHMENT, MEDIUM);
     public static final Entry<Item> PULLED_PORK_PARCEL = meal("pulled_pork_parcel", 12, 0.8F, MealEffect.NOURISHMENT, MEDIUM);
+    public static final Entry<Item> CLAY_BAKED_HAM = meal("clay_baked_ham", 14, 0.8F, MealEffect.NOURISHMENT, LONG);
     public static final Entry<Item> LEAF_WRAPPED_SALMON = meal("leaf_wrapped_salmon", 10, 0.7F, MealEffect.COMFORT, MEDIUM);
     public static final Entry<Item> MOSS_SMOKED_SALMON = meal("moss_smoked_salmon", 12, 0.8F, MealEffect.COMFORT, LONG);
     public static final Entry<Item> PIT_CHICKEN = meal("pit_chicken", 12, 0.75F, MealEffect.NOURISHMENT, MEDIUM);

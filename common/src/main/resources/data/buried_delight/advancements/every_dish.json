@@ -102,6 +102,16 @@
           ]
         }
       }
+    },
+    "clay_baked_ham": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "buried_delight:clay_baked_ham"
+          ]
+        }
+      }
     }
   }
 }

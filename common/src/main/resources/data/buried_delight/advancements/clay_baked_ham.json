@@ -1,0 +1,28 @@
+{
+  "parent": "buried_delight:first_dish",
+  "display": {
+    "icon": {
+      "item": "buried_delight:clay_baked_ham"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.clay_baked_ham.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.clay_baked_ham.description"
+    }
+  },
+  "criteria": {
+    "dish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "buried_delight:clay_baked_ham"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
