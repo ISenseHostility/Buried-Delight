@@ -173,8 +173,14 @@ public class CookingPitBlock extends PitBlockBase {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         PitStage stage = state.getValue(STAGE);
-        if (stage.isBuried() || !(level.getBlockEntity(pos) instanceof CookingPitBlockEntity pit)) {
+        if (!(level.getBlockEntity(pos) instanceof CookingPitBlockEntity pit)) {
             return InteractionResult.PASS;
+        }
+        if (stage.isBuried()) {
+            if (!level.isClientSide() && player.getMainHandItem().isEmpty()) {
+                player.sendOverlayMessage(pit.status());
+            }
+            return InteractionResult.PASS; // Whatever is in the other hand can still be used.
         }
         if ((stage == PitStage.COLD || stage == PitStage.HOT) && pit.ingredients().isEmpty()) {
             return InteractionResult.PASS;
@@ -231,7 +237,25 @@ public class CookingPitBlock extends PitBlockBase {
             return false;
         }
         pit.digUp(player);
+        pit.coverMined();
+        level.scheduleTick(pos, state.getBlock(), 2);
         return true;
+    }
+
+    /**
+     * The game of the player who mined the cover thought that the whole block would be gone, and forgot what is in it. It only
+     * puts the pit back after it got the contents, so they are sent once more.
+     */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        level.sendBlockUpdated(pos, state, state, Block.UPDATE_CLIENTS);
+    }
+
+    /** Whoever holds the button a moment too long would mine right through the cover and break the pit with dinner in it. */
+    @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return level.getBlockEntity(pos) instanceof CookingPitBlockEntity pit && pit.isCoverJustMined(player.level().getGameTime())
+                ? 0.0F : super.getDestroyProgress(state, player, level, pos);
     }
 
     @Override

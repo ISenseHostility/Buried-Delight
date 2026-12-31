@@ -27,7 +27,7 @@ PLAYER = "@a[limit=1]"
 STAGES = ["cold", "hot", "wrapped", "cooking", "ready", "burnt", "served"]
 COVERS = ["dirt", "grass_block", "mud", "sand", "moss_block", "gravel", "clay", "snow_block", "soul_sand", "soul_soil"]
 DISHES = ["ember_roots", "ash_bread", "sand_baked_bread", "leaf_wrapped_salmon", "moss_smoked_salmon", "pit_chicken", "beggars_chicken",
-          "pulled_pork_parcel", "pit_roast", "charred_leftovers", "fire_stones"]
+          "pulled_pork_parcel", "clay_baked_ham", "pit_roast", "charred_leftovers", "fire_stones"]
 
 
 class Rcon:
@@ -138,7 +138,7 @@ class Game:
             return f"{MOD}:{dish}"
         return f'{MOD}:{dish}{{{MOD}:{{cooked_in:"{MOD}:{soil}"}}}}' if self.build == "1.20.1" else f'{MOD}:{dish}[{MOD}:cooked_in="{MOD}:{soil}"]'
 
-    def put_pit(self, x, z, stage, walls="dirt", cover="dirt", food=("beef", "mutton", "potato", "carrot", "allium"), dish="pit_roast"):
+    def put_pit(self, x, z, stage, walls="dirt", cover="dirt", food=("beef", "mutton", "potato", "carrot", "allium"), dish="pit_roast", soil="dirt"):
         self.command(f"fill {x - 1} {Y} {z - 1} {x + 1} {Y} {z + 1} {walls}")
         buried = stage in ("cooking", "ready", "burnt")
         name = "id" if self.build in ("26.3", "26.4") else "Name"
@@ -150,7 +150,7 @@ class Game:
         if buried:
             data.append(f'cover:{{{name}:"minecraft:{cover}"}}')
         if buried or stage == "served":
-            data.append("dish:" + self.dish(dish, 3, "dirt"))
+            data.append("dish:" + self.dish(dish, 3, soil))
         answer = self.command(f"setblock {x} {Y} {z} {MOD}:cooking_pit[stage={stage}]{{{','.join(data)}}}")
         if "Changed" not in answer:
             raise RuntimeError(f"Couldn't place a pit: {answer}")
@@ -171,6 +171,7 @@ class Game:
             self.put_pit(20 + index * 3, 0, stage)
         for index, cover in enumerate(COVERS):
             self.put_pit(50 + index * 3, 0, "cooking", cover, cover)
+        self.put_pit(83, 0, "ready", "clay", "clay", dish="clay_baked_ham", soil="clay")
 
     def look(self, x, y, z, yaw, pitch):
         self.command(f"tp {PLAYER} {x} {y} {z} {yaw} {pitch}")
@@ -239,6 +240,47 @@ class Game:
         self.click()
         return self.check(what, test, retry=self.click)
 
+    def message(self):
+        """Whether there is text above the hotbar: white pixels with their dark shadow two pixels further."""
+        size = self.window()
+        width, height = 800, 24
+        left, top = size["X"] + (size["WIDTH"] - width) // 2, size["Y"] + size["HEIGHT"] - 150
+        data = self.colors(width, height, left, top)
+        found = 0
+        for y in range(height - 2):
+            for x in range(width - 2):
+                at, shadow = 3 * (y * width + x), 3 * ((y + 2) * width + x + 2)
+                found += min(data[at:at + 3]) > 235 and all(40 < value < 85 for value in data[shadow:shadow + 3])
+        return found > 100
+
+    def dinner(self):
+        """Whether there is a dish on the leaves in the pit, seen from where a dinner is played."""
+        size = self.window()
+        scale = size["HEIGHT"] / 720
+        width, height = int(120 * scale), int(26 * scale)
+        data = self.colors(width, height, size["X"] + (size["WIDTH"] - width) // 2, size["Y"] + int(422 * scale))
+        spots = [data[at:at + 3] for at in range(0, len(data), 3)]
+        leaves = sum(green > red * 1.35 and green > blue * 1.35 for red, green, blue in spots) / len(spots)
+        food = sum(red > green * 1.3 and red > 90 for red, green, blue in spots) / len(spots)
+        return leaves > 0.1 and food > 0.04
+
+    def window(self):
+        """Where the game's window is. Older versions of Forge open a smaller one, in the middle of the screen."""
+        place = subprocess.run(["xdotool", "search", "--onlyvisible", "--name", "--class", ".", "getwindowgeometry", "--shell"],
+                               env=self.environment, capture_output=True, text=True, check=True).stdout
+        return {key: int(value) for key, value in re.findall(r"(\w+)=(-?\d+)", place)}
+
+    def colors(self, width, height, left, top):
+        return subprocess.run(["import", "-window", "root", "-crop", f"{width}x{height}+{left}+{top}", "+repage", "-depth", "8", "rgb:-"],
+                              env=self.environment, capture_output=True, check=True).stdout
+
+    def asks(self, what, name):
+        """Uses a buried pit with an empty hand, which makes it say how it is doing."""
+        self.check("the last message is gone", lambda: not self.message())
+        self.click()
+        self.check(f"a pit that {what} says so", self.message, retry=self.click)
+        self.shot(f"message-{name}")
+
     def play(self):
         """A whole dinner, in survival."""
         self.look(0.5, -60, 2.2, 180, 44)
@@ -262,6 +304,11 @@ class Game:
         self.shot("wrapped")
         self.use(8, "dirt buries the pit", lambda: self.stage("cooking"))
         self.shot("message-buried")
+        self.key(9)
+        self.asks("cooks", "cooking")
+        self.command(f"setblock 1 {Y} 0 air")
+        self.asks("loses its heat", "heat-escapes")
+        self.command(f"setblock 1 {Y} 0 dirt")
         self.command(f"item replace entity {PLAYER} hotbar.8 with iron_shovel")
         self.use(9, "a shovel digs it up too early", lambda: self.stage("cold"))
         self.shot("message-still-raw")
@@ -273,11 +320,16 @@ class Game:
         self.check("the food gets ready", lambda: self.stage("ready"))
         time.sleep(4)
         self.shot("ready")
+        self.command(f"item replace entity {PLAYER} hotbar.8 with air")
         self.key(9)
+        self.asks("is ready", "ready")
+        self.command(f"item replace entity {PLAYER} hotbar.8 with iron_shovel")
         self.xdotool("mousedown", 1)
         self.check("mining the cover digs it up", lambda: self.stage("served"))
+        time.sleep(0.5)  # Nobody lets go right away
         self.xdotool("mouseup", 1)
-        time.sleep(1)
+        self.command("kill @e[type=item]")
+        self.check("the dishes are in the pit for everyone to see", self.dinner)
         self.shot("served")
         self.command(f"item replace entity {PLAYER} hotbar.8 with air")
         self.command(f"kill @e[type=item]")
@@ -285,6 +337,13 @@ class Game:
         self.check("an empty hand takes a serving", lambda: f"{MOD}:pit_roast" in self.holding(), retry=self.click)
         time.sleep(1)
         self.shot("dish-in-hand")
+        self.key(9)
+        self.command(f"item replace entity {PLAYER} hotbar.7 with air")
+        self.key(8)
+        self.look(83.5, -60, 2.2, 180, 44)
+        self.asks("is sealed in clay", "sealed")
+        self.look(0.5, -60, 2.2, 180, 44)
+        self.key(9)
         # Only a hungry player can eat
         self.command(f"effect give {PLAYER} hunger 30 255")
         self.check("the player gets hungry", lambda: self.food_level() < 10)
@@ -317,9 +376,9 @@ class Game:
         self.command(f"gamemode survival {PLAYER}")
         self.look(0.5, -60, 12.5, 0, 0)
         # Every item in the inventory, the dishes with their soil, then in the hand
-        soils = [None, "mud", "sand", "moss"]
+        soils = [None, "mud", "sand", "moss", "clay"]
         for index, item in enumerate(DISHES):
-            soil = soils[index % 4] if item not in ("fire_stones", "charred_leftovers") else None
+            soil = soils[index % 5] if item not in ("fire_stones", "charred_leftovers") else None
             self.command(f"item replace entity {PLAYER} {'inventory' if index < 9 else 'hotbar'}.{index if index < 9 else index - 9} with {self.given(item, soil)}")
         time.sleep(1)
         self.key("e")
@@ -355,7 +414,7 @@ class Game:
 
     def jei(self):
         """JEI shows the recipe of the item under the mouse when you press R."""
-        for index, item in enumerate(DISHES[:9]):
+        for index, item in enumerate(DISHES[:-2]):
             self.hover(index)
             before = self.pixels()
             self.key("r")

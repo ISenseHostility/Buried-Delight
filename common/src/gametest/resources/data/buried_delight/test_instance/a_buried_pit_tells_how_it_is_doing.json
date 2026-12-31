@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:a_buried_pit_tells_how_it_is_doing",
+  "structure": "buried_delight:empty",
+  "max_ticks": 9000,
+  "required": true
+}

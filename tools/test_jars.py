@@ -200,6 +200,18 @@ def problems(lines):
     return found
 
 
+def items(mod):
+    """The names of the items in a jar."""
+    names = subprocess.run(["unzip", "-l", mod], capture_output=True, text=True, check=True).stdout
+    return set(re.findall(rf"assets/{MOD}/models/item/(\w+)\.json", names))
+
+
+def renumbered(line, new):
+    """Forge numbers items per world and warns when a new item gets another number there. With an old item it's a problem."""
+    match = re.search(rf"Registry minecraft:item: Object did not get ID it asked for\. Name: {MOD}:(\w+) ", line)
+    return match is not None and match.group(1) in new
+
+
 def start(name, step, where, command, checks, manifest, port):
     """Starts the server, lets the helper mod do its checks, and stops it. Returns what went wrong and the lines about the checks."""
     java, *rest = command
@@ -268,6 +280,7 @@ def write_datapack(world, build):
         "pack.mcmeta": {"pack": {"description": "The examples from the README", **pack}},
         f"data/mypack/{'recipes' if old else 'recipe'}/chicken.json": dish,
         f"data/mypack/{MOD}/soil/volcanic.json": soil,
+        f"data/mypack/{MOD}/soil/pottery.json": {"blocks": ["minecraft:red_terracotta"]},  # Counts as clay without this
         f"data/mypack/tags/{'blocks' if old else 'block'}/volcanic_soils.json": {"values": ["minecraft:blackstone", "minecraft:magma_block"]},
     }
     for name, content in files.items():
@@ -284,6 +297,7 @@ def test(name, port):
         expected = len(re.findall(r"new TestCase\(", (folder(build) / f"common/src/gametest/java/tech/jarno/{MOD}/gametest/CookingPitTests.java").read_text()))
         where, command, loader_name = install(loader, version, build)
         extras = other_mods(loader, version)
+        new = items(mod) - items(released_jar(build, jar_loader))
         worlds = [(f"release {last_release()[0]}", *old_world(build, jar_loader, loader, version, port))]
         newest_build, newest_versions = list(builds().items())[-1]
         if build == newest_build and version == newest_versions[-1]:
@@ -300,13 +314,13 @@ def test(name, port):
                     write_datapack(where / "world", build)
                 step = f"world-from-{origin.replace(' ', '-')}"
                 failed, results, about = start(name, step, where, command, "verify,datapack,tests" if last else "verify", old_manifest, port)
-                wrong += [f"{origin}: {line}" for line in failed] + about
+                wrong += [f"{origin}: {line}" for line in failed] + [line for line in about if not renumbered(line, new)]
                 if last:
                     passed = sum(line.startswith("ok test ") for line in results)
                     datapack = sum(line.startswith("ok datapack") for line in results)
                     if passed != expected:
                         wrong.append(f"FAILED {passed} of the {expected} in-game tests passed")
-                    if datapack != 2:
+                    if datapack != 3:
                         wrong.append("FAILED the datapack")
                 if sum(line.startswith("ok pit ") for line in results) < 50 or not any(line.startswith("ok dishes") for line in results):
                     wrong.append(f"FAILED not every pit from {origin} was checked")

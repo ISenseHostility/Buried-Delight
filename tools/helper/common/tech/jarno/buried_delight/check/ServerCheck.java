@@ -40,7 +40,7 @@ public final class ServerCheck {
     private static final Logger LOGGER = LoggerFactory.getLogger("BuriedDelightCheck");
     private static final String MOD = "buried_delight:";
     private static final int Y = -40;
-    private static final List<String> SOILS = List.of("dirt", "mud", "sand", "moss_block");
+    private static final List<String> SOILS = List.of("dirt", "mud", "sand", "moss_block", "clay");
     private static final List<String> BREAD = List.of("wheat", "wheat");
     private static final List<String> ROAST = List.of("beef", "mutton", "potato", "carrot", "allium");
 
@@ -149,6 +149,9 @@ public final class ServerCheck {
         List<Pit> chest = new ArrayList<>();
         STEPS.add(() -> {
             for (String soil : SOILS) {
+                if (soil.equals("clay")) {
+                    continue; // Nothing burns in clay
+                }
                 Pit pit = pit("burnt in " + soil, 0);
                 bury(pit.pos, soil, soil, BREAD);
                 burnt.add(pit);
@@ -169,6 +172,9 @@ public final class ServerCheck {
                 chest.add(pit);
                 pit = pit("emptied salmon from " + soil, 3);
                 bury(pit.pos, soil, soil, List.of("salmon", "salmon", "sweet_berries", "kelp"));
+                chest.add(pit);
+                pit = pit("emptied pork from " + soil, 7);
+                bury(pit.pos, soil, soil, List.of("porkchop", "porkchop", "apple", "allium"));
                 chest.add(pit);
             }
             return true;
@@ -195,7 +201,7 @@ public final class ServerCheck {
             for (String cover : List.of("dirt", "grass_block", "mud", "sand", "red_sand", "gravel", "clay", "moss_block", "snow_block", "soul_sand", "soul_soil")) {
                 bury(pit("cooking under " + cover, 4).pos, "dirt", cover, ROAST);
             }
-            for (String soil : SOILS.subList(1, 4)) {
+            for (String soil : SOILS.subList(1, SOILS.size())) {
                 bury(pit("cooking in " + soil, 5).pos, soil, soil, ROAST);
             }
             Pit pit = pit("dug up too early", 6);
@@ -287,20 +293,25 @@ public final class ServerCheck {
     private static void datapack() {
         BlockPos dish = new BlockPos(200, Y, 260);
         BlockPos soil = new BlockPos(204, Y, 260);
+        BlockPos shared = new BlockPos(208, Y, 260);
         STEPS.add(() -> {
             force(dish);
             force(soil);
+            force(shared);
             bury(dish, "mud", "mud", List.of("chicken", "kelp"));
             bury(soil, "blackstone", "dirt", BREAD);
+            bury(shared, "red_terracotta", "dirt", BREAD);
             return true;
         });
-        STEPS.add(() -> stage(dish).equals("ready") && stage(soil).equals("ready"));
+        STEPS.add(() -> stage(dish).equals("ready") && stage(soil).equals("ready") && stage(shared).equals("ready"));
         STEPS.add(() -> {
             CompoundTag chicken = Game.compound(data(dish), "dish");
             report(Game.string(chicken, "id", "").equals("minecraft:cooked_chicken") && Game.count(chicken) == 3, "datapack dish: " + chicken);
             CompoundTag bread = Game.compound(data(soil), "dish");
             report(Game.string(bread, "id", "").equals(MOD + "ash_bread") && Game.count(bread) == 5
                     && bread.toString().contains("mypack:volcanic"), "datapack soil: " + bread);
+            CompoundTag own = Game.compound(data(shared), "dish");
+            report(own.toString().contains("mypack:pottery"), "datapack soil with a block that is clay without it: " + own);
             return true;
         });
     }

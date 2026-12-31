@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:the_pit_next_door_counts_as_its_cover",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

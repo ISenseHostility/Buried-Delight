@@ -16,9 +16,14 @@ abstract class SyncedBlockEntity extends BlockEntity {
         super(type, pos, state);
     }
 
+    /** What players have to know, but doesn't have to be saved. */
+    protected abstract void addForPlayers(CompoundTag tag);
+
     @Override
     public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
-        return saveWithoutMetadata(registries);
+        CompoundTag tag = saveWithoutMetadata(registries);
+        addForPlayers(tag);
+        return tag;
     }
 
     @Override
