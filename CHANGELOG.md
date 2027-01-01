@@ -1,5 +1,15 @@
 # Changelog
 
+## Release 5
+
+The server and every player have to update together.
+
+- 👻 New soil: soul soil. Food from it makes you strong but slow: Strength II and Slowness, both for a minute. Soul soil and soul sand both count, as walls and as the cover. The effects come on top of the one that the dish already has.
+- 🔥 New dish: Soulfire Roots. Bury a potato, a carrot and a beetroot in soul soil. It fills more than Ember Roots, and its effect lasts longer.
+- 🐛 A pit on protected land stays buried. When another mod stopped a player from breaking the cover, the pit was dug up anyway.
+- 🏆 An advancement for Soulfire Roots. It also counts for "Well Grounded" now, so if you already had that one, you get it back by eating the roots.
+- 🧩 For modpacks: soils can give `"effects"` to whoever eats the food. The README has an example.
+
 ## Release 4
 
 The server and every player have to update together.

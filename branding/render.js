@@ -48,7 +48,7 @@ const TEXTURES = path.join(REPO, 'common/src/main/resources/assets/buried_deligh
 const items = fs.readdirSync(path.join(TEXTURES, 'item'))
   .filter((f) => f.endsWith('.png'))
   .map((f) => f.slice(0, -4));
-const soils = ['dirt', 'mud', 'sand', 'moss', 'clay'];
+const soils = ['dirt', 'mud', 'sand', 'moss', 'clay', 'soul'];
 
 /** A page that moves: a GIF of the whole loop, and a PNG of its first frame. */
 const moving = (page, name, query) => ['png', 'gif'].map((type) => ({ page, query, out: `${name}.${type}` }));

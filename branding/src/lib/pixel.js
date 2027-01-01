@@ -626,9 +626,10 @@
     sand: { cols: ['#e6d094', '#dcc383', '#f1dfab', '#c9ac6b'], stripe: 4 },
     moss: { cols: ['#61782d', '#536a26', '#769237', '#43571f'], stripe: 1 },
     clay: { cols: ['#a1a7b2', '#949aa6', '#b0b5bf', '#868c98'], stripe: 5 },
+    soul: { cols: ['#514036', '#45362d', '#5f4c41', '#362a23'], stripe: 2 },
   };
 
-  /** The colour of one pixel of a soil: 'dirt', 'mud', 'sand', 'moss' or 'clay'. */
+  /** The colour of one pixel of a soil: 'dirt', 'mud', 'sand', 'moss', 'clay' or 'soul'. */
   function soil(kind, x, y) {
     const { cols, stripe } = SOILS[kind];
     const n = noise(Math.floor(x / stripe), y, kind.length + kind.charCodeAt(0));
