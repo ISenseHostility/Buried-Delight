@@ -1,0 +1,28 @@
+{
+  "parent": "buried_delight:first_dish",
+  "display": {
+    "icon": {
+      "item": "buried_delight:soulfire_roots"
+    },
+    "title": {
+      "translate": "advancements.buried_delight.soulfire_roots.title"
+    },
+    "description": {
+      "translate": "advancements.buried_delight.soulfire_roots.description"
+    }
+  },
+  "criteria": {
+    "dish": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "buried_delight:soulfire_roots"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

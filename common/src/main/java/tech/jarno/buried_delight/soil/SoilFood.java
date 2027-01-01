@@ -48,14 +48,20 @@ public final class SoilFood {
 
     /** Called when something is eaten, with the stack as it was before the bite. */
     public static void finishedEating(ItemStack eaten, LivingEntity eater) {
-        if (eater.level().isClientSide || cookedIn(eaten).flatMap(key -> Soil.get(eater.level(), key)).filter(Soil::clearsHarmfulEffect).isEmpty()) {
-            return;
+        if (!eater.level().isClientSide) {
+            cookedIn(eaten).flatMap(key -> Soil.get(eater.level(), key)).ifPresent(soil -> giveBonus(soil, eater));
         }
-        List<MobEffect> harmful = eater.getActiveEffects().stream()
-                .map(MobEffectInstance::getEffect)
-                .filter(effect -> effect.getCategory() == MobEffectCategory.HARMFUL)
-                .toList();
-        Util.getRandomSafe(harmful, eater.getRandom()).ifPresent(eater::removeEffect);
+    }
+
+    private static void giveBonus(Soil soil, LivingEntity eater) {
+        if (soil.clearsHarmfulEffect()) {
+            List<MobEffect> harmful = eater.getActiveEffects().stream()
+                    .map(MobEffectInstance::getEffect)
+                    .filter(effect -> effect.getCategory() == MobEffectCategory.HARMFUL)
+                    .toList();
+            Util.getRandomSafe(harmful, eater.getRandom()).ifPresent(eater::removeEffect);
+        }
+        soil.effects().forEach(effect -> eater.addEffect(effect.create()));
     }
 
     /** Called with the finished tooltip of every item. */
