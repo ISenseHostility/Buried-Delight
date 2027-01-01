@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import net.minecraft.advancements.AdvancementHolder;
@@ -63,6 +64,7 @@ public final class CookingPitTests {
             new TestCase("sand_makes_bread_that_is_quick_to_eat", 4000, CookingPitTests::sandMakesBreadThatIsQuickToEat),
             new TestCase("moss_clears_one_harmful_effect", 4000, CookingPitTests::mossClearsOneHarmfulEffect),
             new TestCase("clay_seals_the_pit", 9000, CookingPitTests::claySealsThePit),
+            new TestCase("soul_soil_makes_strong_but_slow", 4000, CookingPitTests::soulSoilMakesStrongButSlow),
             new TestCase("a_buried_pit_tells_how_it_is_doing", 9000, CookingPitTests::aBuriedPitTellsHowItIsDoing),
             new TestCase("the_pit_next_door_counts_as_its_cover", 100, CookingPitTests::thePitNextDoorCountsAsItsCover),
             new TestCase("two_mud_sides_are_not_enough", 4000, CookingPitTests::twoMudSidesAreNotEnough),
@@ -76,9 +78,13 @@ public final class CookingPitTests {
             new TestCase("steps_out_of_order_are_refused", 100, CookingPitTests::stepsOutOfOrderAreRefused),
             new TestCase("a_pit_without_walls_cannot_be_buried", 100, CookingPitTests::aPitWithoutWallsCannotBeBuried),
             new TestCase("mining_a_buried_pit_only_removes_the_cover", 100, CookingPitTests::miningABuriedPitOnlyRemovesTheCover),
+            new TestCase("a_protected_pit_stays_buried", 100, CookingPitTests::aProtectedPitStaysBuried),
             new TestCase("mining_an_open_pit_breaks_it", 100, CookingPitTests::miningAnOpenPitBreaksIt),
             new TestCase("destroying_a_buried_pit_drops_what_is_really_inside", 100, CookingPitTests::destroyingABuriedPitDropsWhatIsReallyInside),
             new TestCase("a_buried_pit_survives_saving_and_loading", 4000, CookingPitTests::aBuriedPitSurvivesSavingAndLoading));
+
+    /** Where nobody may mine, like on land that another mod protects. Each loader refuses it in its own event. */
+    private static final Set<BlockPos> PROTECTED = ConcurrentHashMap.newKeySet();
 
     private static final BlockPos PIT = new BlockPos(2, 2, 2);
 
@@ -87,9 +93,14 @@ public final class CookingPitTests {
     private static final ItemLike[] CHICKEN = {Items.CHICKEN, Items.CHICKEN, Items.BROWN_MUSHROOM, farmersDelight("rice", Items.WHEAT)};
     private static final ItemLike[] SALMON = {Items.SALMON, Items.SALMON, Items.SWEET_BERRIES, Items.KELP};
     private static final ItemLike[] PORK = {Items.PORKCHOP, Items.PORKCHOP, Items.APPLE, farmersDelight("onion", Items.ALLIUM)};
+    private static final ItemLike[] ROOTS = {Items.POTATO, Items.CARROT, Items.BEETROOT};
     private static final ItemLike[] BREAD = {DOUGH, DOUGH};
 
     private CookingPitTests() {
+    }
+
+    public static boolean isProtected(BlockPos pos) {
+        return PROTECTED.contains(pos);
     }
 
     // --- Whole cooks, one per soil ---
@@ -170,6 +181,26 @@ public final class CookingPitTests {
                 assertIs(helper, serving, ModContent.CLAY_BAKED_HAM.get());
                 assertSoil(helper, serving, "clay");
             }
+            helper.succeed();
+        });
+    }
+
+    /** The same roots as for Ember Roots, in a mix of soul soil and soul sand. */
+    private static void soulSoilMakesStrongButSlow(GameTestHelper helper) {
+        Player player = fillAndBury(helper, Blocks.DIRT, Blocks.SOUL_SOIL, ROOTS, Blocks.SOUL_SAND, Blocks.SOUL_SAND);
+        helper.runAfterDelay(1800 + 5, () -> {
+            ItemStack serving = digUpAndServe(helper, player, 2).getFirst();
+            assertIs(helper, serving, ModContent.SOULFIRE_ROOTS.get());
+            assertSoil(helper, serving, "soul");
+            eat(player, serving);
+            MobEffectInstance strength = player.getEffect(MobEffects.DAMAGE_BOOST);
+            MobEffectInstance slowness = player.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
+            helper.assertTrue(strength != null && slowness != null, "It should make you strong but slow");
+            helper.assertValueEqual(strength.getAmplifier(), 1, "strength");
+            helper.assertValueEqual(slowness.getAmplifier(), 0, "slowness");
+            helper.assertValueEqual(strength.getDuration(), 1200, "duration of strength");
+            helper.assertValueEqual(slowness.getDuration(), 1200, "duration of slowness");
+            helper.assertValueEqual(player.getActiveEffects().size(), 3, "effects, with the one of the dish");
             helper.succeed();
         });
     }
@@ -396,6 +427,21 @@ public final class CookingPitTests {
         });
     }
 
+    /** Another mod that doesn't want the block to be broken gets its way, whichever of the two hears about it first. */
+    private static void aProtectedPitStaysBuried(GameTestHelper helper) {
+        fillAndBury(helper, Blocks.DIRT, Blocks.DIRT, BREAD);
+        BlockPos pos = helper.absolutePos(PIT);
+        PROTECTED.add(pos);
+        mine(helper);
+        PROTECTED.remove(pos);
+        assertStage(helper, PitStage.COOKING);
+        helper.assertItemEntityNotPresent(Items.DIRT, PIT, 3);
+        mine(helper);
+        assertStage(helper, PitStage.COLD);
+        helper.assertItemEntityCountIs(Items.DIRT, PIT, 3, 1);
+        helper.succeed();
+    }
+
     private static float miningSpeed(GameTestHelper helper) {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         return helper.getBlockState(PIT).getDestroyProgress(player, helper.getLevel(), helper.absolutePos(PIT));
@@ -487,7 +533,7 @@ public final class CookingPitTests {
         pickUp(player, ModContent.EMBER_ROOTS.get());
         assertAdvancement(helper, player, "first_dish", true);
         for (Item item : List.of(ModContent.BEGGARS_CHICKEN.get(), ModContent.SAND_BAKED_BREAD.get(), ModContent.MOSS_SMOKED_SALMON.get(),
-                ModContent.CLAY_BAKED_HAM.get(), ModContent.CHARRED_LEFTOVERS.get())) {
+                ModContent.CLAY_BAKED_HAM.get(), ModContent.SOULFIRE_ROOTS.get(), ModContent.CHARRED_LEFTOVERS.get())) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
             assertAdvancement(helper, player, name, false);
             pickUp(player, item);

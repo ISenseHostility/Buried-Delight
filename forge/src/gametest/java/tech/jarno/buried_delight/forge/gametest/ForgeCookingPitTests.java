@@ -4,7 +4,9 @@ import java.util.Collection;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.TestFunction;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterGameTestsEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.gametest.GameTestPrefix;
@@ -19,6 +21,11 @@ public final class ForgeCookingPitTests {
 
     public ForgeCookingPitTests(FMLJavaModLoadingContext context) {
         context.getModEventBus().addListener((RegisterGameTestsEvent event) -> event.register(ForgeCookingPitTests.class));
+        MinecraftForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
+            if (CookingPitTests.isProtected(event.getPos())) {
+                event.setCanceled(true);
+            }
+        });
     }
 
     @GameTestGenerator

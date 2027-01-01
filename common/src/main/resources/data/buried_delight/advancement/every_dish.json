@@ -92,6 +92,14 @@
           "items": "buried_delight:clay_baked_ham"
         }
       }
+    },
+    "soulfire_roots": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": "buried_delight:soulfire_roots"
+        }
+      }
     }
   }
 }

@@ -19,6 +19,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -36,19 +38,35 @@ import tech.jarno.buried_delight.block.CookingPitBlockEntity;
  * @param eatTimeMultiplier    scales how long the food takes to eat
  * @param clearsHarmfulEffect  whether eating the food removes one harmful effect
  * @param preventsBurning      whether a finished dish keeps for as long as it stays in the ground
+ * @param effects              what eating the food gives, good or bad, on top of the effect of the dish itself
  */
-public record Soil(HolderSet<Block> blocks, int extraServings, float eatTimeMultiplier, boolean clearsHarmfulEffect, boolean preventsBurning) {
+public record Soil(HolderSet<Block> blocks, int extraServings, float eatTimeMultiplier, boolean clearsHarmfulEffect, boolean preventsBurning,
+                   List<Effect> effects) {
     public static final ResourceKey<Registry<Soil>> REGISTRY = ResourceKey.createRegistryKey(BuriedDelight.id("soil"));
 
     /** How many of the five slots (four walls and the cover) must match for a soil to take hold. */
     public static final int REQUIRED_SLOTS = 3;
+
+    /** An effect that the food gives: for how many ticks, and how strong. An amplifier of 1 is level II. */
+    public record Effect(Holder<MobEffect> effect, int duration, int amplifier) {
+        static final Codec<Effect> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                MobEffect.CODEC.fieldOf("effect").forGetter(Effect::effect),
+                ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(Effect::duration),
+                Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(Effect::amplifier)
+        ).apply(instance, Effect::new));
+
+        MobEffectInstance create() {
+            return new MobEffectInstance(this.effect, this.duration, this.amplifier);
+        }
+    }
 
     public static final Codec<Soil> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             RegistryCodecs.homogeneousList(Registries.BLOCK).fieldOf("blocks").forGetter(Soil::blocks),
             ExtraCodecs.NON_NEGATIVE_INT.optionalFieldOf("extra_servings", 0).forGetter(Soil::extraServings),
             ExtraCodecs.POSITIVE_FLOAT.optionalFieldOf("eat_time_multiplier", 1.0F).forGetter(Soil::eatTimeMultiplier),
             Codec.BOOL.optionalFieldOf("clears_harmful_effect", false).forGetter(Soil::clearsHarmfulEffect),
-            Codec.BOOL.optionalFieldOf("prevents_burning", false).forGetter(Soil::preventsBurning)
+            Codec.BOOL.optionalFieldOf("prevents_burning", false).forGetter(Soil::preventsBurning),
+            Effect.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(Soil::effects)
     ).apply(instance, Soil::new));
 
     /**

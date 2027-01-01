@@ -9,6 +9,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
@@ -33,7 +34,8 @@ public final class ForgeBuriedDelight {
                 ComposterBlock.COMPOSTABLES.put(ModContent.CHARRED_LEFTOVERS.get(), ModContent.CHARRED_LEFTOVERS_COMPOST_CHANCE)));
 
         MinecraftForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish event) -> SoilFood.finishedEating(event.getItem(), event.getEntity()));
-        MinecraftForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
+        // Last, so that a mod that protects the land can say no before the pit is dug up.
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent event) -> {
             if (CookingPitBlock.digInsteadOfBreaking(event.getLevel(), event.getPos(), event.getState(), event.getPlayer())) {
                 event.setCanceled(true);
             }

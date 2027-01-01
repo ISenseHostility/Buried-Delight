@@ -1,0 +1,14 @@
+{
+  "blocks": "#buried_delight:soils/soul",
+  "effects": [
+    {
+      "effect": "minecraft:strength",
+      "duration": 1200,
+      "amplifier": 1
+    },
+    {
+      "effect": "minecraft:slowness",
+      "duration": 1200
+    }
+  ]
+}

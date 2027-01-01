@@ -3,6 +3,7 @@ package tech.jarno.buried_delight.neoforge;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -23,7 +24,8 @@ public final class NeoForgeBuriedDelight {
         modBus.addListener((DataPackRegistryEvent.NewRegistry event) -> event.dataPackRegistry(Soil.REGISTRY, Soil.CODEC, Soil.CODEC));
 
         NeoForge.EVENT_BUS.addListener((LivingEntityUseItemEvent.Finish event) -> SoilFood.finishedEating(event.getItem(), event.getEntity()));
-        NeoForge.EVENT_BUS.addListener((BlockEvent.BreakEvent event) -> {
+        // Last, so that a mod that protects the land can say no before the pit is dug up.
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, (BlockEvent.BreakEvent event) -> {
             if (CookingPitBlock.digInsteadOfBreaking(event.getLevel(), event.getPos(), event.getState(), event.getPlayer())) {
                 event.setCanceled(true);
             }
