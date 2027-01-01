@@ -1,6 +1,8 @@
 package tech.jarno.buried_delight.forge.gametest;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraftforge.common.util.Result;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.RegisterEvent;
@@ -15,5 +17,11 @@ public final class ForgeCookingPitTests {
     public ForgeCookingPitTests(FMLJavaModLoadingContext context) {
         RegisterEvent.getBus(context.getModBusGroup()).addListener(event -> event.register(Registries.TEST_FUNCTION, registry ->
                 CookingPitTests.TESTS.forEach(test -> registry.register(BuriedDelight.id(test.name()), test.function()))));
+        BlockEvent.BreakEvent.BUS.addListener((BlockEvent.BreakEvent event) -> {
+            if (CookingPitTests.isProtected(event.getPos())) {
+                event.setResult(Result.DENY);
+            }
+            return false;
+        });
     }
 }

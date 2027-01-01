@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:a_protected_pit_stays_buried",
+  "structure": "buried_delight:empty",
+  "max_ticks": 100,
+  "required": true
+}

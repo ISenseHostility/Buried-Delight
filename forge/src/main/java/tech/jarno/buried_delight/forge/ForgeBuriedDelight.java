@@ -7,6 +7,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.util.Result;
 import net.minecraftforge.event.entity.living.LivingEntityUseItemEvent;
 import net.minecraftforge.event.level.BlockEvent;
+import net.minecraftforge.eventbus.api.listener.Priority;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -28,8 +29,9 @@ public final class ForgeBuriedDelight {
         ForgeLeftovers.register(context.getModBusGroup());
 
         LivingEntityUseItemEvent.Finish.BUS.addListener(event -> SoilFood.finishedEating(event.getItem(), event.getEntity()));
-        BlockEvent.BreakEvent.BUS.addListener((BlockEvent.BreakEvent event) -> {
-            boolean dug = CookingPitBlock.digInsteadOfBreaking(event.getLevel(), event.getPos(), event.getState(), event.getPlayer());
+        // Last, so that a mod that protects the land can say no before the pit is dug up.
+        BlockEvent.BreakEvent.BUS.addListener(Priority.LOWEST, (BlockEvent.BreakEvent event) -> {
+            boolean dug = !event.getResult().isDenied() && CookingPitBlock.digInsteadOfBreaking(event.getLevel(), event.getPos(), event.getState(), event.getPlayer());
             if (dug) {
                 event.setResult(Result.DENY); // Forge only looks at the result. Cancelling just hides the event from other mods.
             }

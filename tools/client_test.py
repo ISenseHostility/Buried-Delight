@@ -3,6 +3,7 @@
 
     python3 tools/client_test.py --accept-eula --only fabric-26.2    one jar's build, see --list for the names
     python3 tools/client_test.py --accept-eula                       all of them, one after the other
+    python3 tools/client_test.py --accept-eula --only fabric-26.4 --with sodium    with another mod from Modrinth in the game
 
 It needs no screen, only Xvfb, xdotool and ImageMagick. Every check is printed as "ok" or "FAILED". The screenshots in
 build/test/client/<name>/screenshots still have to be looked at: every stage and soil, the steam, the items, the tooltips,
@@ -12,6 +13,7 @@ import argparse
 import os
 import re
 import select
+import shutil
 import socket
 import struct
 import subprocess
@@ -19,14 +21,14 @@ import sys
 import time
 
 from common import FOLDERS, MOD, ROOT, WORK, Server, builds, folder, java_home, loaders, remove, say, server_properties
-from test_jars import problems
+from test_jars import modrinth, problems
 
 START = 900  # Seconds the server and the game each get to start, also when Gradle still has to compile
 Y = -61  # The top layer of the flat world
 PLAYER = "@a[limit=1]"
 STAGES = ["cold", "hot", "wrapped", "cooking", "ready", "burnt", "served"]
 COVERS = ["dirt", "grass_block", "mud", "sand", "moss_block", "gravel", "clay", "snow_block", "soul_sand", "soul_soil"]
-DISHES = ["ember_roots", "ash_bread", "sand_baked_bread", "leaf_wrapped_salmon", "moss_smoked_salmon", "pit_chicken", "beggars_chicken",
+DISHES = ["ember_roots", "soulfire_roots", "ash_bread", "sand_baked_bread", "leaf_wrapped_salmon", "moss_smoked_salmon", "pit_chicken", "beggars_chicken",
           "pulled_pork_parcel", "clay_baked_ham", "pit_roast", "charred_leftovers", "fire_stones"]
 
 
@@ -66,9 +68,10 @@ class Rcon:
 class Game:
     """One build of the mod in the real game."""
 
-    def __init__(self, build, loader, number):
+    def __init__(self, build, loader, number, mods=()):
         self.build, self.loader, self.name = build, loader, f"{loader}-{build}"
-        self.where = WORK / "client" / self.name
+        self.mods = mods
+        self.where = WORK / "client" / "-".join([self.name, *mods])
         self.port, self.rcon_port, self.display = 25700 + number, 25800 + number, f":{90 + number}"
         self.failed = 0
         self.old = build in FOLDERS
@@ -82,6 +85,12 @@ class Game:
         server_properties(self.where / "server", self.port, **{"enable-rcon": "true", "rcon.password": "test", "rcon.port": str(self.rcon_port)})
         client = self.where / "client"
         client.mkdir()
+        for mod in self.mods:
+            file = modrinth(mod, builds()[self.build][-1], self.loader)
+            if not file:
+                raise RuntimeError(f"There is no {mod} for {self.name}")
+            (client / "mods").mkdir(exist_ok=True)
+            shutil.copy(file, client / "mods")
         (client / "options.txt").write_text("".join(f"{line}\n" for line in (
             "pauseOnLostFocus:false", "onboardAccessibility:false", "tutorialStep:none", "joinedFirstServer:true",
             "skipMultiplayerWarning:true", "guiScale:2", "overrideWidth:1280", "overrideHeight:720", "renderDistance:4", "simulationDistance:5", "maxFps:30", "soundCategory_master:0.0",
@@ -142,7 +151,9 @@ class Game:
         self.command(f"fill {x - 1} {Y} {z - 1} {x + 1} {Y} {z + 1} {walls}")
         buried = stage in ("cooking", "ready", "burnt")
         name = "id" if self.build in ("26.3", "26.4") else "Name"
-        data = ["cook_time:24000,progress:0,experience:0.0f"]
+        # A dish that is ready would burn before its picture is taken, so its clock starts far below zero
+        progress = -20000 if stage == "ready" and soil != "clay" else 0
+        data = [f"cook_time:24000,progress:{progress},experience:0.0f"]
         if stage in ("hot", "wrapped", "cooking"):
             data.append("ingredients:[" + ",".join(self.stack(item) for item in food) + "]")
         if stage in ("wrapped", "cooking"):
@@ -344,17 +355,30 @@ class Game:
         self.asks("is sealed in clay", "sealed")
         self.look(0.5, -60, 2.2, 180, 44)
         self.key(9)
-        # Only a hungry player can eat
-        self.command(f"effect give {PLAYER} hunger 30 255")
-        self.check("the player gets hungry", lambda: self.food_level() < 10)
-        self.command(f"effect clear {PLAYER}")
         self.look(0.5, -60, 8.5, 0, -20)
-        hungry = self.food_level()
+        hungry = self.starve()
         self.xdotool("mousedown", 3)
         # 1.20.1 only shows the number of an effect, which other mods can change. The player has no other effect here.
         self.check("eating it gives an effect", lambda: re.search(r"nourishment|absorption|\bid: \d+", self.effects().lower()) is not None)
         self.xdotool("mouseup", 3)
         self.check("and fills the stomach", lambda: self.food_level() > hungry)
+        self.starve()
+        self.command(f"item replace entity {PLAYER} weapon.mainhand with {self.given('soulfire_roots', 'soul')}")
+        time.sleep(1)
+        self.xdotool("mousedown", 3)
+        # The only effect of level II. The number that is saved counts from 0.
+        self.check("a dish from soul soil makes the player strong", lambda: "amplifier: 1b" in self.effects().lower())
+        self.xdotool("mouseup", 3)
+        self.check("but slow", lambda: len(re.findall(r"\bduration: ", self.effects().lower())) == 3)
+        self.shot("soul-effects")
+
+    def starve(self):
+        """Only a hungry player can eat. Nourishment from the last meal would keep them from getting hungry."""
+        self.command(f"effect clear {PLAYER}")
+        self.command(f"effect give {PLAYER} hunger 30 255")
+        self.check("the player gets hungry", lambda: self.food_level() < 10)
+        self.command(f"effect clear {PLAYER}")
+        return self.food_level()
 
     def pictures(self):
         self.command(f"gamemode creative {PLAYER}")
@@ -376,9 +400,9 @@ class Game:
         self.command(f"gamemode survival {PLAYER}")
         self.look(0.5, -60, 12.5, 0, 0)
         # Every item in the inventory, the dishes with their soil, then in the hand
-        soils = [None, "mud", "sand", "moss", "clay"]
+        soils = [None, "soul", "mud", "sand", "moss", "clay"]
         for index, item in enumerate(DISHES):
-            soil = soils[index % 5] if item not in ("fire_stones", "charred_leftovers") else None
+            soil = soils[index % 6] if item not in ("fire_stones", "charred_leftovers") else None
             self.command(f"item replace entity {PLAYER} {'inventory' if index < 9 else 'hotbar'}.{index if index < 9 else index - 9} with {self.given(item, soil)}")
         time.sleep(1)
         self.key("e")
@@ -455,9 +479,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--accept-eula", action="store_true", help="you agree to the Minecraft EULA (https://aka.ms/MinecraftEULA)")
     parser.add_argument("--only", action="append", default=[], help="only the builds with this in their name, can be repeated")
+    parser.add_argument("--with", dest="mods", action="append", default=[], help="a mod from Modrinth to add to the game, by its name in the link, can be repeated")
     parser.add_argument("--list", action="store_true", help="show the names and stop")
     options = parser.parse_args()
-    games = [Game(build, loader, number) for number, (build, loader) in enumerate((b, l) for b in builds() for l in loaders(b))]
+    games = [Game(build, loader, number, options.mods) for number, (build, loader) in enumerate((b, l) for b in builds() for l in loaders(b))]
     games = [game for game in games if not options.only or any(only in game.name for only in options.only)]
     if options.list:
         print("\n".join(game.name for game in games))

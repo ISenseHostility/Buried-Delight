@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:soul_soil_makes_strong_but_slow",
+  "structure": "buried_delight:empty",
+  "max_ticks": 4000,
+  "required": true
+}

@@ -40,7 +40,7 @@ public final class ServerCheck {
     private static final Logger LOGGER = LoggerFactory.getLogger("BuriedDelightCheck");
     private static final String MOD = "buried_delight:";
     private static final int Y = -40;
-    private static final List<String> SOILS = List.of("dirt", "mud", "sand", "moss_block", "clay");
+    private static final List<String> SOILS = List.of("dirt", "mud", "sand", "moss_block", "clay", "soul_soil");
     private static final List<String> BREAD = List.of("wheat", "wheat");
     private static final List<String> ROAST = List.of("beef", "mutton", "potato", "carrot", "allium");
 
@@ -175,6 +175,11 @@ public final class ServerCheck {
                 chest.add(pit);
                 pit = pit("emptied pork from " + soil, 7);
                 bury(pit.pos, soil, soil, List.of("porkchop", "porkchop", "apple", "allium"));
+                chest.add(pit);
+            }
+            for (String soil : List.of("dirt", "soul_soil")) { // The chest has no room for more
+                Pit pit = pit("emptied roots from " + soil, 8);
+                bury(pit.pos, soil, soil, List.of("potato", "carrot", "beetroot"));
                 chest.add(pit);
             }
             return true;
@@ -312,6 +317,16 @@ public final class ServerCheck {
                     && bread.toString().contains("mypack:volcanic"), "datapack soil: " + bread);
             CompoundTag own = Game.compound(data(shared), "dish");
             report(own.toString().contains("mypack:pottery"), "datapack soil with a block that is clay without it: " + own);
+            click(soil, "iron_shovel");
+            click(soil, "air");
+            player.setNoGravity(true); // Nothing holds up this player
+            player.startUsingItem(InteractionHand.MAIN_HAND);
+            for (int i = 0; i < 200 && player.isUsingItem(); i++) {
+                player.tick();
+            }
+            String effects = player.getActiveEffects().toString();
+            report(effects.contains("fire_resistance"), "datapack soil gives its effect: " + effects);
+            player.removeAllEffects();
             return true;
         });
     }

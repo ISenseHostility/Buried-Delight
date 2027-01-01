@@ -320,7 +320,7 @@ def test(name, port):
                     datapack = sum(line.startswith("ok datapack") for line in results)
                     if passed != expected:
                         wrong.append(f"FAILED {passed} of the {expected} in-game tests passed")
-                    if datapack != 3:
+                    if datapack != 4:
                         wrong.append("FAILED the datapack")
                 if sum(line.startswith("ok pit ") for line in results) < 50 or not any(line.startswith("ok dishes") for line in results):
                     wrong.append(f"FAILED not every pit from {origin} was checked")

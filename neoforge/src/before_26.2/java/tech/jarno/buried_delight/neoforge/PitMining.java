@@ -2,6 +2,7 @@ package tech.jarno.buried_delight.neoforge;
 
 import java.lang.reflect.Method;
 import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -22,7 +23,8 @@ final class PitMining {
         try {
             Class<? extends BlockEvent> type = eventType();
             Method getPlayer = type.getMethod("getPlayer");
-            NeoForge.EVENT_BUS.addListener(type, event -> onBreak(event, getPlayer));
+            // Last, so that a mod that protects the land can say no before the pit is dug up.
+            NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, type, event -> onBreak(event, getPlayer));
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("This version of NeoForge has no event for breaking blocks", e);
         }

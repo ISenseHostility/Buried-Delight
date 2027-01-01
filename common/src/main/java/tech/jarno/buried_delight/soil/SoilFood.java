@@ -21,17 +21,20 @@ public final class SoilFood {
     /** Called when something is eaten, with the stack as it was before the bite. */
     public static void finishedEating(ItemStack eaten, LivingEntity eater) {
         ResourceKey<Soil> key = eaten.get(ModContent.COOKED_IN.get());
-        if (key == null || eater.level().isClientSide()) {
-            return;
+        if (key != null && !eater.level().isClientSide()) {
+            Soil.get(eater.level(), key).ifPresent(soil -> giveBonus(soil, eater));
         }
-        if (Soil.get(eater.level(), key).filter(Soil::clearsHarmfulEffect).isEmpty()) {
-            return;
+    }
+
+    private static void giveBonus(Soil soil, LivingEntity eater) {
+        if (soil.clearsHarmfulEffect()) {
+            List<Holder<MobEffect>> harmful = eater.getActiveEffects().stream()
+                    .map(MobEffectInstance::getEffect)
+                    .filter(effect -> effect.value().getCategory() == MobEffectCategory.HARMFUL)
+                    .toList();
+            Util.getRandomSafe(harmful, eater.getRandom()).ifPresent(eater::removeEffect);
         }
-        List<Holder<MobEffect>> harmful = eater.getActiveEffects().stream()
-                .map(MobEffectInstance::getEffect)
-                .filter(effect -> effect.value().getCategory() == MobEffectCategory.HARMFUL)
-                .toList();
-        Util.getRandomSafe(harmful, eater.getRandom()).ifPresent(eater::removeEffect);
+        soil.effects().forEach(effect -> eater.addEffect(effect.create()));
     }
 
     /** Called with the finished tooltip of every item. */
