@@ -82,5 +82,15 @@
       "26.4-neoforge": 10764024,
       "26.4-fabric": 10764026
     }
+  },
+  "5": {
+    "status": "publishing",
+    "run": null,
+    "commits": {
+      "main": "abc2362",
+      "1.21.1": "03b92d1",
+      "1.20.1": "2febe4f"
+    },
+    "files": {}
   }
 }
