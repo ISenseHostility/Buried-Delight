@@ -26,10 +26,13 @@ from test_jars import modrinth, problems
 START = 900  # Seconds the server and the game each get to start, also when Gradle still has to compile
 Y = -61  # The top layer of the flat world
 PLAYER = "@a[limit=1]"
-STAGES = ["cold", "hot", "wrapped", "cooking", "ready", "burnt", "served"]
+STAGES = ["cold", "hot", "wrapped", "cooking", "ready", "burnt", "served", "wrapped_cold"]
 COVERS = ["dirt", "grass_block", "mud", "sand", "moss_block", "gravel", "clay", "snow_block", "soul_sand", "soul_soil"]
-DISHES = ["ember_roots", "soulfire_roots", "ash_bread", "sand_baked_bread", "leaf_wrapped_salmon", "moss_smoked_salmon", "pit_chicken", "beggars_chicken",
+DISHES = ["ember_roots", "soulfire_roots", "ash_bread", "sand_baked_bread", "leaf_wrapped_salmon", "moss_smoked_salmon", "snow_cured_salmon", "pit_chicken", "beggars_chicken",
           "pulled_pork_parcel", "clay_baked_ham", "pit_roast", "charred_leftovers", "fire_stones"]
+
+
+SALMON = ("salmon", "salmon", "sweet_berries", "kelp")
 
 
 class Rcon:
@@ -152,11 +155,11 @@ class Game:
         buried = stage in ("cooking", "ready", "burnt")
         name = "id" if self.build in ("26.3", "26.4") else "Name"
         # A dish that is ready would burn before its picture is taken, so its clock starts far below zero
-        progress = -20000 if stage == "ready" and soil != "clay" else 0
+        progress = -20000 if stage == "ready" and soil not in ("clay", "snow") else 0
         data = [f"cook_time:24000,progress:{progress},experience:0.0f"]
-        if stage in ("hot", "wrapped", "cooking"):
+        if stage in ("hot", "wrapped", "wrapped_cold", "cooking"):
             data.append("ingredients:[" + ",".join(self.stack(item) for item in food) + "]")
-        if stage in ("wrapped", "cooking"):
+        if stage in ("wrapped", "wrapped_cold", "cooking"):
             data.append("wrap:" + self.stack("oak_leaves"))
         if buried:
             data.append(f'cover:{{{name}:"minecraft:{cover}"}}')
@@ -183,6 +186,8 @@ class Game:
         for index, cover in enumerate(COVERS):
             self.put_pit(50 + index * 3, 0, "cooking", cover, cover)
         self.put_pit(83, 0, "ready", "clay", "clay", dish="clay_baked_ham", soil="clay")
+        for index, stage in enumerate(("cooking", "ready")):
+            self.put_pit(86 + index * 3, 0, stage, "snow_block", "snow_block", food=SALMON, dish="snow_cured_salmon", soil="snow")
 
     def look(self, x, y, z, yaw, pitch):
         self.command(f"tp {PLAYER} {x} {y} {z} {yaw} {pitch}")
@@ -371,6 +376,46 @@ class Game:
         self.xdotool("mouseup", 3)
         self.check("but slow", lambda: len(re.findall(r"\bduration: ", self.effects().lower())) == 3)
         self.shot("soul-effects")
+        self.cure()
+
+    def cure(self):
+        """Salmon in snow, over stones that are never lit."""
+        self.command(f"fill -1 {Y} -1 1 {Y} 1 dirt")
+        self.command(f"setblock 0 {Y} 0 {MOD}:cooking_pit")
+        self.command("kill @e[type=item]")
+        self.command(f"clear {PLAYER}")
+        for slot, item in enumerate([*SALMON, "oak_leaves", "dirt", "snow_block"]):
+            self.command(f"item replace entity {PLAYER} hotbar.{slot} with {item} 8")
+        self.look(0.5, -60, 2.2, 180, 44)
+        for index in range(len(SALMON)):
+            self.use(index + 1, f"{index + 1} ingredients lie on the cold stones", lambda: self.ingredients() == index + 1)
+        self.shot("message-light-or-cure")
+        self.use(5, "leaves wrap the food without fire", lambda: self.stage("wrapped_cold"))
+        self.shot("message-only-cures-in-snow")
+        self.check("the last message is gone", lambda: not self.message())
+        self.key(6)
+        self.click()
+        self.check("dirt is refused over cold stones", self.message, retry=self.click)
+        self.check("and the pit stays open", lambda: self.stage("wrapped_cold"))
+        for x, z in ((-1, 0), (1, 0), (0, -1)):
+            self.command(f"setblock {x} {Y} {z} snow_block")
+        self.use(7, "snow buries the pit", lambda: self.stage("cooking"))
+        self.shot("message-buried-in-snow")
+        self.key(9)
+        self.asks("cures", "curing")
+        self.command(f"setblock 1 {Y} 0 air")
+        self.asks("loses its cold", "cold-escapes")
+        self.command(f"setblock 1 {Y} 0 snow_block")
+        self.command(f"data merge block 0 {Y} 0 {{progress:2390}}")
+        self.check("the salmon is cured", lambda: self.stage("ready"))
+        self.asks("has cured", "cured")
+        self.command(f"item replace entity {PLAYER} hotbar.7 with iron_shovel")
+        self.use(8, "a shovel digs up the salmon", lambda: self.stage("served"))
+        self.command("kill @e[type=item]")
+        self.shot("served-salmon")
+        self.key(9)
+        self.click()
+        self.check("an empty hand takes the cured salmon", lambda: f"{MOD}:snow_cured_salmon" in self.holding(), retry=self.click)
 
     def starve(self):
         """Only a hungry player can eat. Nourishment from the last meal would keep them from getting hungry."""
@@ -393,6 +438,9 @@ class Game:
         self.look(32.5, -59, 6, 180, 25)  # The three kinds of steam next to each other
         time.sleep(8)
         self.shot("steam")
+        self.look(88, -59, 5, 180, 25)  # Snowflakes instead of steam
+        time.sleep(4)
+        self.shot("snowflakes")
         for index, cover in enumerate(COVERS):
             self.look(50.5 + index * 3, -60, 2.4, 180, 42)
             self.shot(f"cover-{cover}")
@@ -400,9 +448,9 @@ class Game:
         self.command(f"gamemode survival {PLAYER}")
         self.look(0.5, -60, 12.5, 0, 0)
         # Every item in the inventory, the dishes with their soil, then in the hand
-        soils = [None, "soul", "mud", "sand", "moss", "clay"]
+        soils = [None, "soul", "mud", "sand", "moss", "clay", "snow"]
         for index, item in enumerate(DISHES):
-            soil = soils[index % 6] if item not in ("fire_stones", "charred_leftovers") else None
+            soil = soils[index % 7] if item not in ("fire_stones", "charred_leftovers") else None
             self.command(f"item replace entity {PLAYER} {'inventory' if index < 9 else 'hotbar'}.{index if index < 9 else index - 9} with {self.given(item, soil)}")
         time.sleep(1)
         self.key("e")

@@ -78,7 +78,7 @@ public class CookingPitBlock extends PitBlockBase {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
         boolean open = stage == PitStage.COLD || stage == PitStage.HOT;
-        boolean bury = stage == PitStage.WRAPPED && stack.is(ModTags.PIT_COVERS) && stack.getItem() instanceof BlockItem;
+        boolean bury = stage.isWrapped() && stack.is(ModTags.PIT_COVERS) && stack.getItem() instanceof BlockItem;
         boolean dig = stage.isBuried() && stack.is(ItemTags.SHOVELS);
         if (!open && !bury && !dig) {
             return InteractionResult.TRY_WITH_EMPTY_HAND;
@@ -114,18 +114,22 @@ public class CookingPitBlock extends PitBlockBase {
         }
 
         if (stack.is(ModTags.LEAF_WRAPS)) {
-            if (!hot) {
+            Optional<PitCookingRecipe> recipe = PitCookingRecipe.findInAnySoil(level, pit.ingredients(), hot);
+            if (!hot && recipe.isEmpty()) {
                 return refuse(player, Component.translatable("message.buried_delight.light_first"));
             }
             if (pit.ingredients().isEmpty()) {
                 return refuse(player, Component.translatable("message.buried_delight.add_food_first"));
             }
-            if (PitCookingRecipe.findInAnySoil(level, pit.ingredients()).isEmpty()) {
+            if (recipe.isEmpty()) {
                 return refuse(player, Component.translatable("message.buried_delight.not_a_dish"));
             }
             pit.setWrap(stack.consumeAndReturn(1, player));
-            level.setBlockAndUpdate(pos, state.setValue(STAGE, PitStage.WRAPPED));
+            level.setBlockAndUpdate(pos, state.setValue(STAGE, hot ? PitStage.WRAPPED : PitStage.WRAPPED_COLD));
             PitSounds.playLeaves(level, pos);
+            if (!hot) {
+                player.sendOverlayMessage(onlyIn(recipe.get()));
+            }
             return InteractionResult.SUCCESS_SERVER;
         }
 
@@ -135,9 +139,7 @@ public class CookingPitBlock extends PitBlockBase {
             }
             pit.addIngredient(stack.consumeAndReturn(1, player));
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 0.9F);
-            player.sendOverlayMessage(PitCookingRecipe.findInAnySoil(level, pit.ingredients())
-                    .map(recipe -> Component.translatable("message.buried_delight.makes", recipe.result().create().getHoverName()))
-                    .orElseGet(() -> Component.translatable("message.buried_delight.needs_more")));
+            player.sendOverlayMessage(whatItMakes(level, pit, hot));
             return InteractionResult.SUCCESS_SERVER;
         }
 
@@ -149,15 +151,34 @@ public class CookingPitBlock extends PitBlockBase {
         return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
 
+    private static Component whatItMakes(ServerLevel level, CookingPitBlockEntity pit, boolean hot) {
+        Optional<ResourceKey<Soil>> cures = hot ? Optional.empty()
+                : PitCookingRecipe.findInAnySoil(level, pit.ingredients(), false).flatMap(PitCookingRecipe::soil);
+        if (cures.isPresent()) {
+            return Component.translatable("message.buried_delight.light_or_cure", Soil.name(cures.get()));
+        }
+        return PitCookingRecipe.findInAnySoil(level, pit.ingredients(), true)
+                .map(recipe -> Component.translatable("message.buried_delight.makes", recipe.result().create().getHoverName()))
+                .orElseGet(() -> Component.translatable("message.buried_delight.needs_more"));
+    }
+
+    /** Without fire, a dish only works out in the soil that its recipe names. */
+    private static Component onlyIn(PitCookingRecipe recipe) {
+        return Component.translatable("message.buried_delight.only_cures_in", Soil.name(recipe.soil().orElseThrow()), Soil.REQUIRED_SLOTS);
+    }
+
     private static InteractionResult bury(ItemStack stack, BlockState cover, BlockState state, ServerLevel level, BlockPos pos, Player player,
                                           CookingPitBlockEntity pit) {
+        boolean hot = state.getValue(STAGE) == PitStage.WRAPPED;
         if (!hasWalls(level, pos)) {
-            return refuse(player, Component.translatable("message.buried_delight.needs_walls"));
+            return refuse(player, Component.translatable(hot ? "message.buried_delight.needs_walls"
+                    : "message.buried_delight.cold_escapes"));
         }
-        Optional<ResourceKey<Soil>> soil = Soil.around(level, pos, cover);
+        Optional<ResourceKey<Soil>> soil = Soil.around(level, pos, cover, hot);
         Optional<PitCookingRecipe> recipe = PitCookingRecipe.find(level, new PitCookingRecipe.Input(pit.ingredients(), soil));
-        if (recipe.isEmpty()) {
-            return refuse(player, Component.translatable("message.buried_delight.wrong_soil"));
+        if (recipe.isEmpty() || !recipe.get().worksWith(level, hot)) {
+            return refuse(player, (hot ? Optional.<PitCookingRecipe>empty() : PitCookingRecipe.findInAnySoil(level, pit.ingredients(), false))
+                    .map(CookingPitBlock::onlyIn).orElseGet(() -> Component.translatable("message.buried_delight.wrong_soil")));
         }
         pit.startCooking(recipe.get(), soil, cover);
         BlockState buried = state.setValue(STAGE, PitStage.COOKING);
@@ -187,8 +208,8 @@ public class CookingPitBlock extends PitBlockBase {
         }
         if (!level.isClientSide()) {
             ItemStack taken = switch (stage) {
-                case WRAPPED -> {
-                    level.setBlockAndUpdate(pos, state.setValue(STAGE, PitStage.HOT));
+                case WRAPPED, WRAPPED_COLD -> {
+                    level.setBlockAndUpdate(pos, state.setValue(STAGE, stage == PitStage.WRAPPED ? PitStage.HOT : PitStage.COLD));
                     yield pit.takeWrap();
                 }
                 case SERVED -> pit.takeServing();

@@ -9,6 +9,9 @@
     "stage=wrapped": {
       "model": "buried_delight:block/cooking_pit_wrapped"
     },
+    "stage=wrapped_cold": {
+      "model": "buried_delight:block/cooking_pit_wrapped_cold"
+    },
     "stage=cooking": {
       "model": "buried_delight:block/cooking_pit_buried"
     },

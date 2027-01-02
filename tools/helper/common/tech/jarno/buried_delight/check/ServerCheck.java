@@ -42,6 +42,7 @@ public final class ServerCheck {
     private static final int Y = -40;
     private static final List<String> SOILS = List.of("dirt", "mud", "sand", "moss_block", "clay", "soul_soil");
     private static final List<String> BREAD = List.of("wheat", "wheat");
+    private static final List<String> CURED = List.of("salmon", "salmon", "sweet_berries", "kelp");
     private static final List<String> ROAST = List.of("beef", "mutton", "potato", "carrot", "allium");
 
     private static final Deque<BooleanSupplier> STEPS = new ArrayDeque<>();
@@ -182,6 +183,14 @@ public final class ServerCheck {
                 bury(pit.pos, soil, soil, List.of("potato", "carrot", "beetroot"));
                 chest.add(pit);
             }
+            if (snowCures()) {
+                Pit pit = pit("emptied salmon from cold stones", 8);
+                cure(pit.pos);
+                chest.add(pit);
+                pit = pit("ready over cold stones", 9);
+                cure(pit.pos);
+                ready.add(pit);
+            }
             return true;
         });
         STEPS.add(() -> all(ready, "ready") && all(served, "ready") && all(chest, "ready"));
@@ -217,6 +226,15 @@ public final class ServerCheck {
             pit = pit("wrapped", 6);
             fill(pit.pos, "dirt", ROAST);
             click(pit.pos, "oak_leaves");
+            if (snowCures()) {
+                cure(pit("curing in snow", 9).pos);
+                pit = pit("wrapped over cold stones", 9);
+                surround(pit.pos, "snow_block");
+                for (String item : CURED) {
+                    click(pit.pos, item);
+                }
+                click(pit.pos, "oak_leaves");
+            }
             return true;
         });
         STEPS.add(() -> {
@@ -284,9 +302,10 @@ public final class ServerCheck {
             for (BlockPos pos : cooking) {
                 String soil = blockId(level.getBlockState(pos.north()));
                 int servings = soil.equals("minecraft:mud") ? 4 : 3;
+                String name = soil.equals("minecraft:snow_block") ? "snow_cured_salmon" : "pit_roast";
                 click(pos, "iron_shovel");
                 CompoundTag dish = Game.compound(data(pos), "dish");
-                report(stage(pos).equals("served") && Game.string(dish, "id", "").equals(MOD + "pit_roast") && Game.count(dish) == servings,
+                report(stage(pos).equals("served") && Game.string(dish, "id", "").equals(MOD + name) && Game.count(dish) == servings,
                         "finished cooking between " + soil + ": " + dish);
             }
             return true;
@@ -448,6 +467,29 @@ public final class ServerCheck {
     }
 
     private static void fill(BlockPos pos, String walls, List<String> food) {
+        surround(pos, walls);
+        click(pos, "flint_and_steel");
+        food.forEach(item -> click(pos, item));
+    }
+
+    /** Salmon in snow, over stones that nobody lit. */
+    private static void cure(BlockPos pos) {
+        surround(pos, "snow_block");
+        CURED.forEach(item -> click(pos, item));
+        click(pos, "oak_leaves");
+        click(pos, "snow_block");
+        if (!stage(pos).equals("cooking")) {
+            report(false, "burying salmon over cold stones, the pit is " + stage(pos));
+        }
+    }
+
+    /** Releases before 6 can't do that. */
+    private static boolean snowCures() {
+        return BuiltInRegistries.ITEM.keySet().stream().anyMatch(id -> id.toString().equals(MOD + "snow_cured_salmon"));
+    }
+
+    /** A new pit with cold stones and walls. */
+    private static void surround(BlockPos pos, String walls) {
         for (int x = -1; x <= 1; x++) {
             for (int z = -1; z <= 1; z++) {
                 level.setBlockAndUpdate(pos.offset(x, -1, z), Blocks.STONE.defaultBlockState());
@@ -458,8 +500,6 @@ public final class ServerCheck {
             level.setBlockAndUpdate(pos.relative(side), block(walls).defaultBlockState());
         }
         level.setBlockAndUpdate(pos, block(MOD + "cooking_pit").defaultBlockState());
-        click(pos, "flint_and_steel");
-        food.forEach(item -> click(pos, item));
     }
 
     private static void bury(BlockPos pos, String walls, String cover, List<String> food) {

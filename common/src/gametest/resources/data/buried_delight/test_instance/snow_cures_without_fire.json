@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:function",
+  "environment": "minecraft:default",
+  "function": "buried_delight:snow_cures_without_fire",
+  "structure": "buried_delight:empty",
+  "max_ticks": 9000,
+  "required": true
+}

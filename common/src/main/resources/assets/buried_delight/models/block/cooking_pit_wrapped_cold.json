@@ -1,0 +1,8 @@
+{
+  "parent": "buried_delight:block/cooking_pit_wrapped",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "buried_delight:block/fire_stones",
+    "stones": "buried_delight:block/fire_stones"
+  }
+}

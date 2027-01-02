@@ -9,6 +9,8 @@ public enum PitStage implements StringRepresentable {
     HOT("hot"),
     /** Ingredients under a layer of leaves, waiting for soil. */
     WRAPPED("wrapped"),
+    /** The same over stones that aren't lit, waiting for a soil that needs no fire. */
+    WRAPPED_COLD("wrapped_cold"),
     COOKING("cooking"),
     READY("ready"),
     BURNT("burnt"),
@@ -19,6 +21,10 @@ public enum PitStage implements StringRepresentable {
 
     PitStage(String name) {
         this.name = name;
+    }
+
+    public boolean isWrapped() {
+        return this == WRAPPED || this == WRAPPED_COLD;
     }
 
     public boolean isBuried() {
