@@ -78,7 +78,7 @@ public class CookingPitBlock extends BaseEntityBlock {
         }
         return switch (state.getValue(STAGE)) {
             case COLD, HOT -> useOnOpenPit(stack, state, level, pos, player, hand, pit);
-            case WRAPPED -> stack.is(ModTags.PIT_COVERS) && stack.getItem() instanceof BlockItem item
+            case WRAPPED, WRAPPED_COLD -> stack.is(ModTags.PIT_COVERS) && stack.getItem() instanceof BlockItem item
                     ? bury(stack, item.getBlock().defaultBlockState(), state, level, pos, player, pit)
                     : InteractionResult.PASS;
             case COOKING, READY, BURNT -> {
@@ -113,19 +113,23 @@ public class CookingPitBlock extends BaseEntityBlock {
         }
 
         if (stack.is(ModTags.LEAF_WRAPS)) {
-            if (!hot) {
+            Optional<PitCookingRecipe> recipe = PitCookingRecipe.findInAnySoil(level, pit.ingredients(), hot);
+            if (!hot && recipe.isEmpty()) {
                 return refuse(level, player, Component.translatable("message.buried_delight.light_first"));
             }
             if (pit.ingredients().isEmpty()) {
                 return refuse(level, player, Component.translatable("message.buried_delight.add_food_first"));
             }
-            if (PitCookingRecipe.findInAnySoil(level, pit.ingredients()).isEmpty()) {
+            if (recipe.isEmpty()) {
                 return refuse(level, player, Component.translatable("message.buried_delight.not_a_dish"));
             }
             if (!level.isClientSide) {
                 pit.setWrap(takeOne(stack, player));
-                level.setBlockAndUpdate(pos, state.setValue(STAGE, PitStage.WRAPPED));
+                level.setBlockAndUpdate(pos, state.setValue(STAGE, hot ? PitStage.WRAPPED : PitStage.WRAPPED_COLD));
                 level.playSound(null, pos, SoundEvents.AZALEA_LEAVES_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                if (!hot) {
+                    tell(player, onlyIn(recipe.get()));
+                }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -137,9 +141,7 @@ public class CookingPitBlock extends BaseEntityBlock {
             if (!level.isClientSide) {
                 pit.addIngredient(takeOne(stack, player));
                 level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 0.9F);
-                tell(player, PitCookingRecipe.findInAnySoil(level, pit.ingredients())
-                        .map(recipe -> Component.translatable("message.buried_delight.makes", recipe.result().getHoverName()))
-                        .orElseGet(() -> Component.translatable("message.buried_delight.needs_more")));
+                tell(player, whatItMakes(level, pit, hot));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -152,15 +154,34 @@ public class CookingPitBlock extends BaseEntityBlock {
         return InteractionResult.PASS;
     }
 
+    private static Component whatItMakes(Level level, CookingPitBlockEntity pit, boolean hot) {
+        Optional<ResourceKey<Soil>> cures = hot ? Optional.empty()
+                : PitCookingRecipe.findInAnySoil(level, pit.ingredients(), false).flatMap(PitCookingRecipe::soil);
+        if (cures.isPresent()) {
+            return Component.translatable("message.buried_delight.light_or_cure", Soil.name(cures.get()));
+        }
+        return PitCookingRecipe.findInAnySoil(level, pit.ingredients(), true)
+                .map(recipe -> Component.translatable("message.buried_delight.makes", recipe.result().getHoverName()))
+                .orElseGet(() -> Component.translatable("message.buried_delight.needs_more"));
+    }
+
+    /** Without fire, a dish only works out in the soil that its recipe names. */
+    private static Component onlyIn(PitCookingRecipe recipe) {
+        return Component.translatable("message.buried_delight.only_cures_in", Soil.name(recipe.soil().orElseThrow()), Soil.REQUIRED_SLOTS);
+    }
+
     private static InteractionResult bury(ItemStack stack, BlockState cover, BlockState state, Level level, BlockPos pos, Player player,
                                               CookingPitBlockEntity pit) {
+        boolean hot = state.getValue(STAGE) == PitStage.WRAPPED;
         if (!hasWalls(level, pos)) {
-            return refuse(level, player, Component.translatable("message.buried_delight.needs_walls"));
+            return refuse(level, player, Component.translatable(hot ? "message.buried_delight.needs_walls"
+                    : "message.buried_delight.cold_escapes"));
         }
-        Optional<ResourceKey<Soil>> soil = Soil.around(level, pos, cover);
+        Optional<ResourceKey<Soil>> soil = Soil.around(level, pos, cover, hot);
         Optional<PitCookingRecipe> recipe = PitCookingRecipe.find(level, new PitCookingRecipe.Input(pit.ingredients(), soil));
-        if (recipe.isEmpty()) {
-            return refuse(level, player, Component.translatable("message.buried_delight.wrong_soil"));
+        if (recipe.isEmpty() || !recipe.get().worksWith(level, hot)) {
+            return refuse(level, player, (hot ? Optional.<PitCookingRecipe>empty() : PitCookingRecipe.findInAnySoil(level, pit.ingredients(), false))
+                    .map(CookingPitBlock::onlyIn).orElseGet(() -> Component.translatable("message.buried_delight.wrong_soil")));
         }
         if (!level.isClientSide) {
             pit.startCooking(recipe.get(), soil, cover);
@@ -192,8 +213,8 @@ public class CookingPitBlock extends BaseEntityBlock {
         }
         if (!level.isClientSide) {
             ItemStack taken = switch (stage) {
-                case WRAPPED -> {
-                    level.setBlockAndUpdate(pos, state.setValue(STAGE, PitStage.HOT));
+                case WRAPPED, WRAPPED_COLD -> {
+                    level.setBlockAndUpdate(pos, state.setValue(STAGE, stage == PitStage.WRAPPED ? PitStage.HOT : PitStage.COLD));
                     yield pit.takeWrap();
                 }
                 case SERVED -> pit.takeServing();

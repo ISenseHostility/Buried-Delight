@@ -122,6 +122,16 @@
           ]
         }
       }
+    },
+    "snow_cured_salmon": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "buried_delight:snow_cured_salmon"
+          ]
+        }
+      }
     }
   }
 }
