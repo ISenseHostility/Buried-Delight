@@ -8,6 +8,7 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
+import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import tech.jarno.buried_delight.BuriedDelight;
@@ -73,7 +74,8 @@ public class PitCookingCategory implements IRecipeCategory<RecipeHolder<PitCooki
         builder.addText(Component.literal(String.format("%d:%02d", seconds / 60, seconds % 60)), 40, 10).setPosition(58, 29)
                 .setTextAlignment(HorizontalAlignment.CENTER).setColor(TEXT_COLOR);
         Component soil = recipe.soil()
-                .map(key -> Component.translatable("jei.buried_delight.soil", Soil.name(key), Soil.REQUIRED_SLOTS))
+                .map(key -> Component.translatable(recipe.needsNoFire(Minecraft.getInstance().level)
+                        ? "jei.buried_delight.soil_cold" : "jei.buried_delight.soil", Soil.name(key), Soil.REQUIRED_SLOTS))
                 .orElseGet(() -> Component.translatable("jei.buried_delight.any_soil"));
         builder.addText(soil, getWidth(), 10).setPosition(0, 42).setColor(TEXT_COLOR);
     }

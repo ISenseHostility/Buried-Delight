@@ -65,6 +65,9 @@ public final class CookingPitTests {
             new TestCase("moss_clears_one_harmful_effect", 4000, CookingPitTests::mossClearsOneHarmfulEffect),
             new TestCase("clay_seals_the_pit", 9000, CookingPitTests::claySealsThePit),
             new TestCase("soul_soil_makes_strong_but_slow", 4000, CookingPitTests::soulSoilMakesStrongButSlow),
+            new TestCase("snow_cures_without_fire", 9000, CookingPitTests::snowCuresWithoutFire),
+            new TestCase("snow_over_lit_stones_is_plain_ground", 4000, CookingPitTests::snowOverLitStonesIsPlainGround),
+            new TestCase("cold_stones_only_work_in_snow", 100, CookingPitTests::coldStonesOnlyWorkInSnow),
             new TestCase("a_buried_pit_tells_how_it_is_doing", 9000, CookingPitTests::aBuriedPitTellsHowItIsDoing),
             new TestCase("the_pit_next_door_counts_as_its_cover", 100, CookingPitTests::thePitNextDoorCountsAsItsCover),
             new TestCase("two_mud_sides_are_not_enough", 4000, CookingPitTests::twoMudSidesAreNotEnough),
@@ -203,6 +206,76 @@ public final class CookingPitTests {
             helper.assertValueEqual(player.getActiveEffects().size(), 3, "effects, with the one of the dish");
             helper.succeed();
         });
+    }
+
+    /** The stones are never lit. It takes as long as its recipe says, and then it can stay there. */
+    private static void snowCuresWithoutFire(GameTestHelper helper) {
+        surround(helper, Blocks.DIRT, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        fillCold(helper, player, SALMON);
+        helper.assertTrue(click(helper, player, Blocks.SNOW_BLOCK).isEmpty(), "The snow should be used up");
+        assertStage(helper, PitStage.COOKING);
+        assertStatus(helper, "curing");
+        BlockPos wall = PIT.relative(Direction.Plane.HORIZONTAL.stream().toList().get(3));
+        helper.setBlock(wall, Blocks.AIR);
+        assertStatus(helper, "cold_escapes");
+        helper.setBlock(wall, Blocks.DIRT);
+        helper.runAfterDelay(2400 - 20, () -> assertStage(helper, PitStage.COOKING));
+        helper.runAfterDelay(2400 + 30, () -> assertStage(helper, PitStage.READY));
+        helper.runAfterDelay(2400 + CookingPitBlockEntity.BURN_DELAY + 200, () -> {
+            assertStatus(helper, "ready_sealed");
+            for (ItemStack serving : digUpAndServe(helper, player, 3)) {
+                assertIs(helper, serving, ModContent.SNOW_CURED_SALMON.get());
+                assertSoil(helper, serving, "snow");
+            }
+            assertStage(helper, PitStage.COLD);
+            helper.succeed();
+        });
+    }
+
+    /** Snow was a cover like dirt before it could cure anything, and it still is for whoever lights the stones. */
+    private static void snowOverLitStonesIsPlainGround(GameTestHelper helper) {
+        Player player = fillAndBury(helper, Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK, SALMON);
+        assertStatus(helper, "cooking");
+        helper.runAfterDelay(1200 + 5, () -> {
+            assertStatus(helper, "ready");
+            ItemStack serving = digUpAndServe(helper, player, 2).getFirst();
+            assertIs(helper, serving, ModContent.LEAF_WRAPPED_SALMON.get());
+            helper.succeed();
+        });
+    }
+
+    private static void coldStonesOnlyWorkInSnow(GameTestHelper helper) {
+        surround(helper, Blocks.DIRT, Blocks.SNOW_BLOCK);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        for (ItemLike item : ROOTS) {
+            click(helper, player, item);
+        }
+        helper.assertValueEqual(click(helper, player, Items.OAK_LEAVES).getCount(), 1, "leaves over cold stones with food that snow can't cure");
+        assertStage(helper, PitStage.COLD);
+        for (int i = 0; i < ROOTS.length; i++) {
+            click(helper, player, Items.AIR);
+        }
+        fillCold(helper, player, SALMON);
+        helper.assertValueEqual(click(helper, player, Blocks.DIRT).getCount(), 1, "dirt over cold stones");
+        helper.assertValueEqual(click(helper, player, Blocks.SNOW_BLOCK).getCount(), 1, "snow for two of the five spots");
+        assertStage(helper, PitStage.WRAPPED_COLD);
+        // The leaves come off again, and the stones are still cold.
+        click(helper, player, Items.AIR);
+        assertIs(helper, player.getMainHandItem(), Items.OAK_LEAVES);
+        assertStage(helper, PitStage.COLD);
+        click(helper, player, Items.OAK_LEAVES);
+        helper.setBlock(PIT.north(), Blocks.SNOW_BLOCK);
+        helper.setBlock(PIT.south(), Blocks.SNOW_BLOCK);
+        click(helper, player, Blocks.SNOW_BLOCK);
+        assertStage(helper, PitStage.COOKING);
+        // Too early: everything comes back, and nothing more than that.
+        click(helper, player, Items.IRON_SHOVEL);
+        assertStage(helper, PitStage.COLD);
+        helper.assertValueEqual(pit(helper).ingredients().size(), SALMON.length, "ingredients kept");
+        helper.assertItemEntityCountIs(Items.SNOW_BLOCK, PIT, 3, 1);
+        helper.assertItemEntityCountIs(Items.OAK_LEAVES, PIT, 3, 1);
+        helper.succeed();
     }
 
     /** Two spots of mud, and a wall that is another pit covered with mud. */
@@ -533,7 +606,7 @@ public final class CookingPitTests {
         pickUp(player, ModContent.EMBER_ROOTS.get());
         assertAdvancement(helper, player, "first_dish", true);
         for (Item item : List.of(ModContent.BEGGARS_CHICKEN.get(), ModContent.SAND_BAKED_BREAD.get(), ModContent.MOSS_SMOKED_SALMON.get(),
-                ModContent.CLAY_BAKED_HAM.get(), ModContent.SOULFIRE_ROOTS.get(), ModContent.CHARRED_LEFTOVERS.get())) {
+                ModContent.CLAY_BAKED_HAM.get(), ModContent.SOULFIRE_ROOTS.get(), ModContent.SNOW_CURED_SALMON.get(), ModContent.CHARRED_LEFTOVERS.get())) {
             String name = BuiltInRegistries.ITEM.getKey(item).getPath();
             assertAdvancement(helper, player, name, false);
             pickUp(player, item);
@@ -581,6 +654,15 @@ public final class CookingPitTests {
         }
         helper.assertTrue(click(helper, player, Items.OAK_LEAVES).isEmpty(), "The pit should take the leaves");
         assertStage(helper, PitStage.WRAPPED);
+    }
+
+    /** Food under leaves, over stones that nobody lit. */
+    private static void fillCold(GameTestHelper helper, Player player, ItemLike... food) {
+        for (ItemLike item : food) {
+            helper.assertTrue(click(helper, player, item).isEmpty(), "The pit should take " + item);
+        }
+        helper.assertTrue(click(helper, player, Items.OAK_LEAVES).isEmpty(), "The pit should take the leaves");
+        assertStage(helper, PitStage.WRAPPED_COLD);
     }
 
     private static Player fillAndBury(GameTestHelper helper, Block walls, Block cover, ItemLike[] food, Block... replaced) {

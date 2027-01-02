@@ -53,10 +53,19 @@ public record PitCookingRecipe(List<Ingredient> ingredients, Optional<ResourceKe
                 .max(Comparator.comparing(recipe -> recipe.soil().isPresent()));
     }
 
-    /** Any recipe for these ingredients, whatever the soil. Used before the player has picked a cover. */
-    public static Optional<PitCookingRecipe> findInAnySoil(Level level, List<ItemStack> items) {
-        return all(level).filter(recipe -> recipe.matchesIngredients(items))
+    /** Any recipe for these ingredients over lit or cold stones, whatever the soil. Used before the player has picked a cover. */
+    public static Optional<PitCookingRecipe> findInAnySoil(Level level, List<ItemStack> items, boolean lit) {
+        return all(level).filter(recipe -> recipe.matchesIngredients(items) && recipe.worksWith(level, lit))
                 .min(Comparator.comparing(recipe -> recipe.soil().isPresent()));
+    }
+
+    /** Most recipes need lit stones. Only the ones for a soil that needs no fire work over cold stones, and only there. */
+    public boolean worksWith(Level level, boolean lit) {
+        return needsNoFire(level) != lit;
+    }
+
+    public boolean needsNoFire(Level level) {
+        return this.soil.flatMap(key -> Soil.get(level, key)).filter(Soil::needsNoFire).isPresent();
     }
 
     public static boolean isIngredient(Level level, ItemStack stack) {

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -141,7 +142,11 @@ public class CookingPitBlockEntity extends BlockEntity {
             pit.wrap = ItemStack.EMPTY;
             pit.progress = 0;
             pit.changeStage(PitStage.READY);
-            level.playSound(null, pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 0.8F);
+            if (pit.isCuring()) {
+                playBreak(level, pos, pit.cover);
+            } else {
+                level.playSound(null, pos, SoundEvents.CAMPFIRE_CRACKLE, SoundSource.BLOCKS, 1.0F, 0.8F);
+            }
         } else if (stage == PitStage.READY && pit.progress >= BURN_DELAY) {
             pit.dish = new ItemStack(ModContent.CHARRED_LEFTOVERS.get(), pit.dish.getCount());
             pit.experience = 0;
@@ -154,8 +159,16 @@ public class CookingPitBlockEntity extends BlockEntity {
         if (!pit.checkHeat(level, pos)) {
             return;
         }
-        // The steam is the only progress bar: wisps while cooking, a column when ready, black once burnt.
+        // The steam is the only progress bar: wisps while cooking, a column when ready, black once burnt. Without fire it's
+        // snowflakes: a few while curing, a flurry when ready.
         long time = level.getGameTime() + pos.asLong();
+        if (pit.isCuring()) {
+            boolean ready = state.getValue(CookingPitBlock.STAGE) == PitStage.READY;
+            if (Math.floorMod(time, ready ? 2 : 8) == 0) {
+                puff(level, pos, ParticleTypes.SNOWFLAKE, ready ? 0.25 : 0.15);
+            }
+            return;
+        }
         switch (state.getValue(CookingPitBlock.STAGE)) {
             case COOKING -> {
                 if (Math.floorMod(time, 12) == 0) {
@@ -205,20 +218,29 @@ public class CookingPitBlockEntity extends BlockEntity {
 
     /** The soil that keeps the finished dish from burning, if it does. */
     private Optional<ResourceKey<Soil>> sealedBy() {
-        return Optional.ofNullable(this.dish.get(ModContent.COOKED_IN.get()))
-                .filter(key -> Soil.get(this.level, key).filter(Soil::preventsBurning).isPresent());
+        return seasonedBy(soil -> soil.preventsBurning() || soil.needsNoFire());
+    }
+
+    /** Whether the stones aren't lit, because the soil does all the work. */
+    private boolean isCuring() {
+        return seasonedBy(Soil::needsNoFire).isPresent();
+    }
+
+    private Optional<ResourceKey<Soil>> seasonedBy(Predicate<Soil> kind) {
+        return Optional.ofNullable(this.dish.get(ModContent.COOKED_IN.get())).filter(key -> Soil.get(this.level, key).filter(kind).isPresent());
     }
 
     /** What a buried pit tells someone who asks. */
     public Component status() {
         Component name = this.dish.getHoverName();
+        boolean curing = isCuring();
         return switch (getBlockState().getValue(CookingPitBlock.STAGE)) {
             case READY -> sealedBy().map(soil -> Component.translatable("message.buried_delight.ready_sealed", name, Soil.name(soil)))
                     .orElseGet(() -> Component.translatable("message.buried_delight.ready", name));
             case BURNT -> Component.translatable("message.buried_delight.burnt");
             default -> CookingPitBlock.hasWalls(this.level, this.worldPosition)
-                    ? Component.translatable("message.buried_delight.cooking", name)
-                    : Component.translatable("message.buried_delight.heat_escapes");
+                    ? Component.translatable(curing ? "message.buried_delight.curing" : "message.buried_delight.cooking", name)
+                    : Component.translatable(curing ? "message.buried_delight.cold_escapes" : "message.buried_delight.heat_escapes");
         };
     }
 
@@ -239,8 +261,8 @@ public class CookingPitBlockEntity extends BlockEntity {
             return;
         }
         PitStage stage = getBlockState().getValue(CookingPitBlock.STAGE);
-        SoundType sound = this.cover.getSoundType();
-        this.level.playSound(null, this.worldPosition, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
+        boolean curing = isCuring();
+        playBreak(this.level, this.worldPosition, this.cover);
         if (player == null || !player.hasInfiniteMaterials()) {
             popAbove(new ItemStack(this.cover.getBlock()));
         }
@@ -252,7 +274,7 @@ public class CookingPitBlockEntity extends BlockEntity {
             this.dish = ItemStack.EMPTY;
             changeStage(PitStage.COLD);
             if (player != null) {
-                CookingPitBlock.tell(player, Component.translatable("message.buried_delight.still_raw"));
+                CookingPitBlock.tell(player, Component.translatable(curing ? "message.buried_delight.not_cured" : "message.buried_delight.still_raw"));
             }
             return;
         }
@@ -265,6 +287,11 @@ public class CookingPitBlockEntity extends BlockEntity {
         ExperienceOrb.award(serverLevel, Vec3.upFromBottomCenterOf(this.worldPosition, 1.0), points);
         this.experience = 0;
         changeStage(PitStage.SERVED);
+    }
+
+    private static void playBreak(Level level, BlockPos pos, BlockState state) {
+        SoundType sound = state.getSoundType();
+        level.playSound(null, pos, sound.getBreakSound(), SoundSource.BLOCKS, (sound.getVolume() + 1.0F) / 2.0F, sound.getPitch() * 0.8F);
     }
 
     void coverMined() {
