@@ -627,9 +627,10 @@
     moss: { cols: ['#61782d', '#536a26', '#769237', '#43571f'], stripe: 1 },
     clay: { cols: ['#a1a7b2', '#949aa6', '#b0b5bf', '#868c98'], stripe: 5 },
     soul: { cols: ['#514036', '#45362d', '#5f4c41', '#362a23'], stripe: 2 },
+    snow: { cols: ['#eef6f8', '#dfeaf0', '#ffffff', '#c9dbe6'], stripe: 3 },
   };
 
-  /** The colour of one pixel of a soil: 'dirt', 'mud', 'sand', 'moss', 'clay' or 'soul'. */
+  /** The colour of one pixel of a soil: 'dirt', 'mud', 'sand', 'moss', 'clay', 'soul' or 'snow'. */
   function soil(kind, x, y) {
     const { cols, stripe } = SOILS[kind];
     const n = noise(Math.floor(x / stripe), y, kind.length + kind.charCodeAt(0));
@@ -645,8 +646,8 @@
 
   /**
    * Steam above a pit, as tall as `h`, rising from (x, y): 'wisps' while it
-   * cooks, a 'column' when it is ready, 'smoke' once it burns, and a 'whiff'
-   * now and then above food that is out in the open. `lag` (up to 0.15) lets
+   * cooks, a 'column' when it is ready, 'smoke' once it burns, 'flakes' of snow
+   * without fire, and a 'whiff' now and then above food that is out in the open. `lag` (up to 0.15) lets
    * wisps next to each other rise at their own pace.
    */
   function steam(ctx, x, y, h, kind, inside = () => true, lag = 0) {
@@ -661,6 +662,13 @@
           put(x + dx + curl, y - j, j > h * 0.7 ? C.steamDark : C.steamDim);
         }
       }));
+      return;
+    }
+    if (kind === 'flakes') {
+      [[-3, 0.1], [2, 0.3], [-1, 0.52], [3, 0.7], [0, 0.88]].forEach(([dx, from]) => {
+        const t = (loop() + from) % 1;
+        put(x + dx + Math.round(Math.sin(2 * Math.PI * t) * 1.2), y - Math.round(t * h), C.white);
+      });
       return;
     }
     const cols = kind === 'smoke' ? [C.smokeLight, C.smoke, C.ink] : [C.white, C.steam, C.steamDim];

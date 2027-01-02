@@ -1,5 +1,15 @@
 # Changelog
 
+## Release 6
+
+The server and every player have to update together.
+
+- ❄️ New soil: snow. It cures food instead of cooking it, over Fire Stones that you don't light. Lay leaves over the food and bury it with a Snow Block. Snow Blocks, Packed Ice and Blue Ice count as walls. Snowflakes show how far along it is, and it can't burn.
+- 🍣 New dish: Snow-Cured Salmon. Bury 2 raw salmon, sweet berries and kelp in snow. It takes two minutes and makes three servings. Over lit stones, the same food in snow still makes Leaf-Wrapped Salmon.
+- 💬 While you add food to cold stones, the message above the hotbar says when you can cure it instead of lighting them.
+- 🏆 An advancement for Snow-Cured Salmon. It also counts for "Well Grounded" now, so if you already had that one, you get it back by eating the salmon.
+- 🧩 For modpacks: soils can have `"needs_no_fire": true`, for recipes that work over cold stones.
+
 ## Release 5
 
 The server and every player have to update together.

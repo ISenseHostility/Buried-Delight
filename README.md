@@ -25,21 +25,21 @@
 
 **Buried Delight** is an addon for [Farmer's Delight](https://www.curseforge.com/minecraft/mc-mods/farmers-delight) that takes the kitchen outside and puts it underground. **You cook by burying your food:** heat stones in a hole, lay leaves over the ingredients, cover them with earth, and dig dinner up when the steam says it's done.
 
-And **the ground is part of the recipe.** Bury the same chicken in mud instead of dirt and you get a different dish. Sand makes food quick to eat, moss makes it heal, nothing ever burns in clay, and soul soil makes you strong but slow.
+And **the ground is part of the recipe.** Bury the same chicken in mud instead of dirt and you get a different dish. Sand makes food quick to eat, moss makes it heal, nothing ever burns in clay, soul soil makes you strong but slow, and snow cures salmon without any fire.
 
 <a name="features"></a>
 <img src="branding/headers/features.gif" alt="Features" width="100%">
 
 - **🕳️ Cook in the ground:** no new machine and no menu. The kitchen is a hole you dig yourself, and you do everything with the items in your hand.
-- **🪨 The soil is the seasoning:** the four walls and the cover decide how the meal turns out. Mud, sand, moss, clay and soul soil each have a bonus of their own.
-- **🍗 Eleven dishes:** from Ember Roots and Ash Bread to a Pit Roast for three. Five of them only exist if you bury them in the right soil.
-- **💨 Read the steam:** thin wisps mean it's cooking, a thick column means it's ready, black smoke means you forgot about it.
-- **🔥 You can burn dinner:** five minutes after it's done, a meal turns into Charred Leftovers, unless you sealed it in clay. Leftovers still work as fuel and compost.
+- **🪨 The soil is the seasoning:** the four walls and the cover decide how the meal turns out. Mud, sand, moss, clay, soul soil and snow each have a bonus of their own.
+- **🍗 Twelve dishes:** from Ember Roots and Ash Bread to a Pit Roast for three. Six of them only exist if you bury them in the right soil.
+- **💨 Read the steam:** thin wisps mean it's cooking, a thick column means it's ready, black smoke means you forgot about it. In snow you get snowflakes instead.
+- **🔥 You can burn dinner:** five minutes after it's done, a meal turns into Charred Leftovers, unless you sealed it in clay or cured it in snow. Leftovers still work as fuel and compost.
 - **⛏️ Honest pits:** dig too early and you get your ingredients back, but the stones go cold. Break a wall and the heat escapes until you fix it.
 - **💬 It tells you what's going on:** a short message above the hotbar says what the ingredients make, what's still missing and which soil you buried it in. Use a buried pit with an empty hand and it says how dinner is doing.
 - **📖 JEI support:** look up any dish in [JEI](https://www.curseforge.com/minecraft/mc-mods/jei) to see its ingredients, cooking time and soil.
 - **🔴 Redstone:** a comparator behind one of the walls reads the pit, so a lamp or a bell can tell you when dinner is ready.
-- **🏆 Advancements:** nine of them, from your first Fire Stones to eating every dish.
+- **🏆 Advancements:** ten of them, from your first Fire Stones to eating every dish.
 - **🧩 Made for modpacks:** dishes and soils are plain datapack files, so you can add your own.
 - **🌐 Multi-loader:** Fabric, Forge and NeoForge, on Minecraft 1.20.1, 1.21.1 and 26.x.
 
@@ -50,7 +50,7 @@ And **the ground is part of the recipe.** Bury the same chicken in mud instead o
 
 1. **Dig a hole** one block deep, craft **Fire Stones** and put them at the bottom.
    <br><img src="branding/items/fire_stones.png" alt="" width="32" height="32"> Fire Stones: 3 Cobblestone (or Blackstone, or Cobbled Deepslate) in a T shape around 1 Coal or Charcoal. The recipe book shows them once you pick up one of those stones.
-2. **Light them** with Flint and Steel or a Fire Charge.
+2. **Light them** with Flint and Steel or a Fire Charge. Only snow needs no fire.
 3. **Add the ingredients** one at a time. The message above the hotbar tells you when they make a dish. An empty hand takes the last one back out.
 4. **Wrap the food** in any leaves, a Big Dripleaf, a Lily Pad or a Cabbage Leaf from Farmer's Delight.
 5. **Bury it** with a block of soil. All four sides of the hole have to be solid blocks, or the heat escapes.
@@ -62,7 +62,7 @@ And **the ground is part of the recipe.** Bury the same chicken in mud instead o
 <a name="soils"></a>
 <img src="branding/headers/soils.gif" alt="Soils" width="100%">
 
-<img src="branding/soils.gif" alt="Dirt gives no bonus, mud gives one extra serving, sand makes food twice as fast to eat, moss clears a harmful effect, nothing burns in clay and soul soil makes you strong but slow" width="100%">
+<img src="branding/soils.gif" alt="Dirt gives no bonus, mud gives one extra serving, sand makes food twice as fast to eat, moss clears a harmful effect, nothing burns in clay, soul soil makes you strong but slow and snow needs no fire" width="100%">
 
 The four walls and the cover are five spots. **If at least three of them are the same soil, it seasons the food.**
 
@@ -74,6 +74,9 @@ The four walls and the cover are five spots. **If at least three of them are the
 | <img src="branding/soils/moss.png" alt="" width="32" height="32"> **Moss** | Moss Block, Mossy Cobblestone (and Pale Moss on 26.x) | Fills it with herbs: **clears one harmful effect** |
 | <img src="branding/soils/clay.png" alt="" width="32" height="32"> **Clay** | Clay, Terracotta in any color (not glazed) | Seals the pit: **the food in it can't burn** |
 | <img src="branding/soils/soul.png" alt="" width="32" height="32"> **Soul soil** | Soul Soil, Soul Sand | Fills it with spirits: **Strength II for 1:00, but also Slowness** |
+| <img src="branding/soils/snow.png" alt="" width="32" height="32"> **Snow** | Snow Block, Packed Ice, Blue Ice | Cures instead of cooking: **needs no fire, and can't burn** |
+
+**Curing in snow** works over Fire Stones that you don't light: add the food, lay the leaves and cover it with a Snow Block. Only dishes made for snow can do that. Light the stones and the snow melts away from them, so the food cooks like it does in dirt.
 
 You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul sand or soul soil. Food remembers its soil, and the tooltip shows it. Digging several pits next to each other? A buried pit counts as the block it's covered with.
 
@@ -88,6 +91,7 @@ You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul 
 | <img src="branding/items/sand_baked_bread.png" alt="" width="32" height="32"> **Sand-Baked Bread** | 2 Wheat Dough | **Sand** | 0:45 | 3 | 8 | |
 | <img src="branding/items/leaf_wrapped_salmon.png" alt="" width="32" height="32"> **Leaf-Wrapped Salmon** | 2 Raw Salmon, Sweet Berries, Kelp | Any soil | 1:00 | 2 | 10 | Comfort, 3:00 |
 | <img src="branding/items/moss_smoked_salmon.png" alt="" width="32" height="32"> **Moss-Smoked Salmon** | 2 Raw Salmon, Sweet Berries, Kelp | **Moss** | 1:30 | 2 | 12 | Comfort, 5:00 |
+| <img src="branding/items/snow_cured_salmon.png" alt="" width="32" height="32"> **Snow-Cured Salmon** | 2 Raw Salmon, Sweet Berries, Kelp | **Snow**, unlit | 2:00 | 3 | 8 | Comfort, 3:00 |
 | <img src="branding/items/pit_chicken.png" alt="" width="32" height="32"> **Pit Chicken** | 2 Raw Chicken, Mushroom, Rice | Any soil | 1:30 | 2 | 12 | Nourishment, 3:00 |
 | <img src="branding/items/beggars_chicken.png" alt="" width="32" height="32"> **Beggar's Chicken** | 2 Raw Chicken, Mushroom, Rice | **Mud** | 2:00 | 2 + 1 | 16 | Nourishment, 5:00 |
 | <img src="branding/items/pulled_pork_parcel.png" alt="" width="32" height="32"> **Pulled Pork Parcel** | 2 Raw Porkchops, Apple, Onion | Any soil | 2:00 | 2 | 12 | Nourishment, 3:00 |
@@ -95,7 +99,7 @@ You can cover a pit with dirt, grass, mud, sand, gravel, clay, moss, snow, soul 
 | <img src="branding/items/pit_roast.png" alt="" width="32" height="32"> **Pit Roast** | 2 Raw Beef or Mutton, Potato, Carrot, Onion | Any soil | 2:00 | 3 | 14 | Nourishment, 3:00 |
 | <img src="branding/items/charred_leftovers.png" alt="" width="32" height="32"> **Charred Leftovers** | Whatever you forgot | | 5:00 too long | As many as the dish | 2 | Smelts 4 items, or 65% on the compost heap |
 
-Every dish can be buried in every soil and gets that soil's bonus. The ones in **bold** soil need it: in any other soil the same ingredients make the regular dish.
+Every dish can be buried in every soil but snow and gets that soil's bonus. The ones in **bold** soil need it: in any other soil the same ingredients make the regular dish.
 
 <a name="installation"></a>
 <img src="branding/headers/installation.gif" alt="Installation" width="100%">
@@ -135,7 +139,7 @@ Without Farmer's Delight, vanilla items and effects fill in: an **Allium** count
 
 - **Other mods' food:** recipes accept the shared tags for raw meat, crops, mushrooms and dough, so ingredients from other mods work too.
 - **Leaves:** any leaves wrap a meal, modded ones included. Modpacks can add more to `#buried_delight:leaf_wraps`.
-- **Soil:** blocks from other mods count once they're in `#buried_delight:soils/mud`, `soils/sand`, `soils/moss`, `soils/clay` or `soils/soul`. What can cover a pit is up to `#buried_delight:pit_covers`.
+- **Soil:** blocks from other mods count once they're in `#buried_delight:soils/mud`, `soils/sand`, `soils/moss`, `soils/clay`, `soils/soul` or `soils/snow`. What can cover a pit is up to `#buried_delight:pit_covers`.
 - **JEI:** shows every pit recipe with its soil, on every loader except Forge for 26.x, which JEI doesn't support.
 - **Sodium:** buried pits look the same with [Sodium](https://www.curseforge.com/minecraft/mc-mods/sodium) installed. Tested on Fabric for 26.4.
 
@@ -159,7 +163,7 @@ Recipes and soils are datapack files. These examples are for **26.x**, the diffe
 }
 ```
 
-**A soil** goes in `data/<namespace>/buried_delight/soil/`. Everything except `blocks` is optional. `effects` is what eating the food gives you: `duration` is in ticks, and an `amplifier` of 1 means level II. If a block is in your soil and in one of this mod's, yours wins.
+**A soil** goes in `data/<namespace>/buried_delight/soil/`. Everything except `blocks` is optional. `effects` is what eating the food gives you: `duration` is in ticks, and an `amplifier` of 1 means level II. A soil with `"needs_no_fire": true` only works over stones that aren't lit, and only for recipes that name it in `soil`. If a block is in your soil and in one of this mod's, yours wins.
 
 ```json
 {
@@ -168,6 +172,7 @@ Recipes and soils are datapack files. These examples are for **26.x**, the diffe
   "eat_time_multiplier": 1.0,
   "clears_harmful_effect": false,
   "prevents_burning": false,
+  "needs_no_fire": false,
   "effects": [
     { "effect": "minecraft:fire_resistance", "duration": 600, "amplifier": 0 }
   ]
@@ -192,10 +197,13 @@ Something is letting the heat out. All four sides of the hole have to be full, s
 The message says so as you cover the pit, and the food keeps it in its tooltip. If you get no bonus, fewer than three of the five blocks were the same soil.
 
 **Can I leave a pit alone?**
-Yes, but not for too long. A pit only cooks while its chunk is loaded, and burns five minutes after it's ready. In clay it never burns, so you can dig it up whenever you like.
+Yes, but not for too long. A pit only cooks while its chunk is loaded, and burns five minutes after it's ready. In clay and snow it never burns, so you can dig it up whenever you like.
+
+**Why does snow do nothing for my food?**
+The stones are lit. Snow only cures food over cold stones, and at least three of the five blocks have to be Snow Blocks, Packed Ice or Blue Ice.
 
 **Can redstone tell me when dinner is ready?**
-Yes. Put a comparator behind one of the four walls, with its two torches against that wall. It gives 1 to 7 while the food cooks, 8 as soon as it's ready and one more every minute, up to 12 in the last minute. In clay it stays at 8. Burnt food gives 15, an open pit gives 0.
+Yes. Put a comparator behind one of the four walls, with its two torches against that wall. It gives 1 to 7 while the food cooks, 8 as soon as it's ready and one more every minute, up to 12 in the last minute. In clay and snow it stays at 8. Burnt food gives 15, an open pit gives 0.
 
 **My server protects land. Are pits safe there?**
 A mod that stops players from breaking blocks also stops them from mining the cover off a pit. Using a shovel on it counts as using a block.

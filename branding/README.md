@@ -16,7 +16,7 @@ something changes.
 | [`banner.gif`](banner.gif) | 1600 × 512 | Hero banner at the top of the README and the CurseForge page |
 | [`how-to-cook.gif`](how-to-cook.gif) | 1600 × 432 | The six steps from an empty hole to dinner |
 | [`steam.gif`](steam.gif) | 1600 × 432 | What the steam above a pit means |
-| [`soils.gif`](soils.gif) | 1600 × 400 | The six soils, their bonus and a dish for each |
+| [`soils.gif`](soils.gif) | 1600 × 400 | The seven soils, their bonus and a dish for each |
 | [`footer.gif`](footer.gif) | 1600 × 208 | Closing banner |
 | [`headers/`](headers) | 1600 × 160 | Section headers |
 | [`badges/`](badges) | 80 px high | Download, loader, version and dependency badges. Show them at `height="40"` |
